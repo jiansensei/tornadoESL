@@ -442,7 +442,7 @@
 
       .picture-header-box img {
         max-width: 100%;
-        max-height: 54px;
+        max-height: 76px;
         object-fit: contain;
         border-radius: 6px;
       }
@@ -488,9 +488,11 @@
 
       .tornado-tile .tile-pic-thumb {
         max-width: 100%;
-        max-height: 44px;
+        max-height: 82px;
+        width: auto;
+        height: auto;
         object-fit: contain;
-        border-radius: 6px;
+        border-radius: 8px;
       }
 
       #mingleModal.has-active-turn .tornado-tile:not(:disabled):hover {
@@ -2832,7 +2834,7 @@
       }
       .tb-editor-pic img {
         max-width: 100%;
-        max-height: 36px;
+        max-height: 58px;
         object-fit: contain;
         border-radius: 4px;
       }
@@ -2870,7 +2872,7 @@
       }
       .tb-editor-tile img {
         max-width: 100%;
-        max-height: 32px;
+        max-height: 54px;
         object-fit: contain;
         border-radius: 4px;
       }
@@ -3654,8 +3656,8 @@
                 ? (tile.displayText || "").trim()
                 : "";
               const qBadge = hasQText
-                ? `<span class="tile-sub-meta">❓</span>`
-                : `<span class="tile-sub-meta no-q">❓</span>`;
+                ? `<span class="tile-sub-meta"></span>`
+                : `<span class="tile-sub-meta no-q"></span>`;
               html += `
           <button
             type="button"
@@ -4381,7 +4383,7 @@
         e.currentTarget.classList.remove("drag-over");
       }
 
-      function handleBoardPicDrop(e, kind, index) {
+      async function handleBoardPicDrop(e, kind, index) {
         e.preventDefault();
         e.stopPropagation();
         e.currentTarget.classList.remove("drag-over");
@@ -4391,24 +4393,22 @@
         if (files && files.length > 0) {
           const file = files[0];
           if (file.type.startsWith("image/")) {
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              if (kind === "tile") {
-                if (boardDraft.tiles[index]) {
-                  boardDraft.tiles[index].imgSrc = ev.target.result;
-                }
-              } else {
-                const list =
-                  kind === "top"
-                    ? boardDraft.topPictures
-                    : boardDraft.sidePictures;
-                if (list[index]) {
-                  list[index].imgSrc = ev.target.result;
-                }
+            const compressedSrc = await compressImageFileToDataUrl(file);
+            if (kind === "tile") {
+              if (boardDraft.tiles[index]) {
+                boardDraft.tiles[index].imgSrc = compressedSrc;
               }
-              renderBoardSetupEditor();
-            };
-            reader.readAsDataURL(file);
+            } else {
+              const list =
+                kind === "top"
+                  ? boardDraft.topPictures
+                  : boardDraft.sidePictures;
+              if (list[index]) {
+                list[index].imgSrc = compressedSrc;
+                list[index].label = "";
+              }
+            }
+            renderBoardSetupEditor();
             return;
           }
         }
@@ -4433,26 +4433,20 @@
         }
       }
 
-      function handleBoardPicUpload(ev) {
+      async function handleBoardPicUpload(ev) {
         const file = ev.target.files && ev.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          updateSelectedPictureField("imgSrc", e.target.result);
-          renderBoardSetupEditor();
-        };
-        reader.readAsDataURL(file);
+        const compressedSrc = await compressImageFileToDataUrl(file);
+        updateSelectedPictureField("imgSrc", compressedSrc);
+        renderBoardSetupEditor();
       }
 
-      function handleTilePicUpload(ev) {
+      async function handleTilePicUpload(ev) {
         const file = ev.target.files && ev.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          updateSelectedTileField("imgSrc", e.target.result);
-          renderBoardSetupEditor();
-        };
-        reader.readAsDataURL(file);
+        const compressedSrc = await compressImageFileToDataUrl(file);
+        updateSelectedTileField("imgSrc", compressedSrc);
+        renderBoardSetupEditor();
       }
 
       function escapeAttr(s) {
@@ -4472,35 +4466,18 @@
           document.getElementById("tbWithPictureBoxCheck").checked,
         );
 
-        if (boardDraft.withPictureBox) {
-          const missingIdx = boardDraft.tiles.findIndex(
-            (t) => !(t.imgSrc || "").trim(),
-          );
-          if (missingIdx !== -1) {
-            selectedEditorTarget = { kind: "tile", index: missingIdx };
-            renderBoardSetupEditor();
-            alert(
-              `Kailangan ng picture ang lahat ng box kapag naka-check ang "With Picture Box". Maglagay muna ng larawan sa Box #${missingIdx + 1}.`,
-            );
-            return;
-          }
-        }
-
         tornadoBoard = JSON.parse(JSON.stringify(boardDraft));
         tornadoBoard.tiles.forEach((t, idx) => {
           t.index = idx;
+          if (!t.hasQuestion) {
+            t.question = "";
+            t.answer = "";
+          }
         });
-
-        try {
-          localStorage.setItem(TORNADO_BOARD_KEY, JSON.stringify(tornadoBoard));
-        } catch (e) {
-          alert("Storage full — try smaller images or URLs.");
-          return;
-        }
 
         renderTornadoBoard();
         alert(
-          `Saved! ${tornadoBoard.tiles.length} ? boxes & picture boxes ready.`,
+          `Applied for this session! ${tornadoBoard.tiles.length} boxes ready. Click "⬇ Export JSON" if you want to save a file.`,
         );
         closeWordEditor();
       }
@@ -4667,6 +4644,48 @@
         };
         closeSideTextModal();
         renderBoardSetupEditor();
+      }
+      function compressImageFileToDataUrl(file, maxSize = 600, quality = 0.75) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxSize || height > maxSize) {
+                if (width >= height) {
+                  height = Math.round((height * maxSize) / width);
+                  width = maxSize;
+                } else {
+                  width = Math.round((width * maxSize) / height);
+                  height = maxSize;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, width);
+              canvas.height = Math.max(1, height);
+              const ctx = canvas.getContext("2d");
+              if (!ctx) {
+                resolve(ev.target.result);
+                return;
+              }
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const mime =
+                file.type === "image/png" ? "image/png" : "image/jpeg";
+              const out =
+                mime === "image/png"
+                  ? canvas.toDataURL("image/png")
+                  : canvas.toDataURL("image/jpeg", quality);
+              resolve(
+                out.length < ev.target.result.length ? out : ev.target.result,
+              );
+            };
+            img.onerror = () => resolve(ev.target.result);
+            img.src = ev.target.result;
+          };
+          reader.onerror = (err) => reject(err);
+          reader.readAsDataURL(file);
+        });
       }
     </script>
   </body>
