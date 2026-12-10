@@ -692,23 +692,30 @@
         animation: none !important;
       }
 
-      /* Kapag may napindot na header: gray out ang hindi kasama */
-      .tornado-grid.has-line-highlight .tornado-tile.line-dimmed {
+      /* Grayout ang ibang top headers kapag may napiling top pic */
+      .tornado-grid.has-top-selected .top-header-box:not(.header-selected) {
         opacity: 0.28 !important;
         filter: grayscale(0.85) brightness(0.75) !important;
-        transform: scale(0.96);
+        animation: none !important;
       }
 
-      /* Glow ng napiling row/column o intersected tile */
-      .tornado-grid.has-line-highlight .tornado-tile.line-glow {
-        opacity: 1 !important;
-        filter: none !important;
-        border-color: #fde047 !important;
-        box-shadow:
-          0 0 18px rgba(250, 204, 21, 0.9),
-          0 0 32px rgba(56, 189, 248, 0.55) !important;
-        transform: translateY(-2px) scale(1.03);
-        z-index: 5;
+      /* Grayout ang ibang side headers kapag may napiling side pic */
+      .tornado-grid.has-side-selected .side-header-box:not(.header-selected) {
+        opacity: 0.28 !important;
+        filter: grayscale(0.85) brightness(0.75) !important;
+        animation: none !important;
+      }
+
+      /* Kapag isa pa lang ang napili (top lang OR side lang), grayout pa rin ang lahat ng tiles */
+      .tornado-grid:not(.has-intersection) .tornado-tile {
+        opacity: 0.28 !important;
+        filter: grayscale(0.85) brightness(0.75) !important;
+      }
+
+      /* Mag-disappear sa grid ang napiling question box (reveals/burned) pero intact ang layout */
+      .tornado-tile.tile-disappeared {
+        visibility: hidden !important;
+        pointer-events: none !important;
       }
 
       .fighter-turn-badge {
@@ -1789,6 +1796,7 @@
       <div class="tile-q-card">
         <div class="tile-q-meta" id="tileQMeta">Box #1 • Team 1 Turn</div>
         <div class="tile-q-prompt" id="tileQPrompt">Question</div>
+
         <div class="tile-q-answer" id="tileQAnswer">Answer</div>
         <div class="tile-q-btn-row">
           <button
@@ -3698,11 +3706,20 @@
           highlightedBoardLine && typeof highlightedBoardLine.col === "number"
             ? highlightedBoardLine.col
             : null;
-        const hasLineFilter = selRow !== null || selCol !== null;
+
+        const hasTopSelected = withHeader && selCol !== null;
+        const hasSideSelected = selRow !== null;
+        const hasIntersection = withHeader
+          ? hasTopSelected && hasSideSelected
+          : hasSideSelected;
+        const hasLineFilter = hasTopSelected || hasSideSelected;
 
         const totalCols = cols + 1;
         grid.style.gridTemplateColumns = `repeat(${totalCols}, minmax(95px, 1fr))`;
         grid.classList.toggle("has-line-highlight", hasLineFilter);
+        grid.classList.toggle("has-top-selected", hasTopSelected);
+        grid.classList.toggle("has-side-selected", hasSideSelected);
+        grid.classList.toggle("has-intersection", hasIntersection);
 
         const hasActiveTeam = activeTurnTeamId !== null;
         let html = "";
@@ -3718,8 +3735,8 @@
             const isColSelected = selCol === c;
             html += `
         <div
-          class="picture-header-box header-clickable ${isColSelected ? "header-selected" : ""}"
-          title="Column ${c + 1} (click to highlight column)"
+          class="picture-header-box top-header-box header-clickable ${isColSelected ? "header-selected" : ""}"
+          title="Column ${c + 1}"
           onclick="toggleBoardLineHighlight('col', ${c})"
         >
           ${renderPictureBoxContent(topPic)}
@@ -3741,8 +3758,8 @@
           const isRowSelected = selRow === r;
           html += `
       <div
-        class="picture-header-box header-clickable ${isRowSelected ? "header-selected" : ""}"
-        title="Row ${r + 1} (click to highlight row)"
+        class="picture-header-box side-header-box header-clickable ${isRowSelected ? "header-selected" : ""}"
+        title="Row ${r + 1}"
         onclick="toggleBoardLineHighlight('row', ${r})"
       >
         ${renderPictureBoxContent(sidePic)}
@@ -3763,56 +3780,26 @@
               burned: false,
             };
 
-            const meta = getTileTypeMeta(tile);
-            const isLockedByTurn =
-              !hasActiveTeam && !tile.revealed && !tile.burned;
-            const isDisabled = !hasActiveTeam || tile.revealed || tile.burned;
-
-            let isInHighlightedLine = false;
-            if (selRow !== null && selCol !== null) {
-              isInHighlightedLine = r === selRow && c === selCol;
-            } else if (selRow !== null) {
-              isInHighlightedLine = r === selRow;
-            } else if (selCol !== null) {
-              isInHighlightedLine = c === selCol;
-            }
-
-            const isIntersectionGlow =
-              selRow !== null &&
-              selCol !== null &&
-              r === selRow &&
-              c === selCol;
+            const isDisappeared = Boolean(tile.revealed || tile.burned);
+            const isTargetTile = withHeader
+              ? hasIntersection && r === selRow && c === selCol
+              : hasSideSelected && r === selRow;
+            const isLockedByTurn = !hasActiveTeam && !isDisappeared;
+            const isDisabled = !hasActiveTeam || isDisappeared || !isTargetTile;
 
             let classes = ["tornado-tile", `type-${tile.type}`];
-            if (tile.revealed) classes.push("revealed");
-            if (tile.burned) classes.push("burned");
+            if (isDisappeared) classes.push("tile-disappeared");
             if (isLockedByTurn) classes.push("tile-turn-locked");
-            if (hasLineFilter) {
-              classes.push(isInHighlightedLine ? "line-glow" : "line-dimmed");
-              if (isIntersectionGlow) {
-                classes.push("intersect-float");
-              }
+
+            if (hasIntersection) {
+              classes.push(
+                isTargetTile ? "line-glow intersect-float" : "line-dimmed",
+              );
+            } else if (hasLineFilter) {
+              classes.push("line-dimmed");
             }
 
-            if (tile.revealed) {
-              html += `
-          <button
-            type="button"
-            class="${classes.join(" ")}"
-            title="Already picked"
-            aria-disabled="true"
-            disabled
-          >
-            <span class="tile-effect-icon">${meta.icon}</span>
-            <span class="tile-effect-label">${meta.label}</span>
-          </button>`;
-            } else if (tile.burned) {
-              html += `
-          <button type="button" class="${classes.join(" ")}" disabled>
-            <span class="tile-effect-icon">❌</span>
-            <span class="tile-effect-label">LOCKED</span>
-          </button>`;
-            } else if (withPictureBox) {
+            if (withPictureBox) {
               const picSrc = (tile.imgSrc || "").trim();
               const hasQText = Boolean(
                 tile.hasQuestion && (tile.question || "").trim(),
@@ -3863,7 +3850,6 @@
 
         grid.innerHTML = html;
       }
-
       let highlightedBoardLine = { row: null, col: null };
 
       function toggleBoardLineHighlight(axis, index) {
@@ -4080,6 +4066,7 @@
           teamsDoneThisRound.add(String(teamId));
         }
         activeTurnTeamId = null;
+        highlightedBoardLine = { row: null, col: null };
         updateTeamTurnVisuals();
         renderTornadoBoard();
       }
