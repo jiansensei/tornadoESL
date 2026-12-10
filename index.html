@@ -618,6 +618,98 @@
         letter-spacing: 0.03em;
         text-align: center;
       }
+      .picture-header-box.header-clickable {
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .picture-header-box.header-clickable:hover {
+        transform: scale(1.03);
+        border-color: #38bdf8;
+      }
+
+      .picture-header-box.header-selected {
+        border-color: #38bdf8 !important;
+        box-shadow:
+          0 0 16px rgba(56, 189, 248, 0.95),
+          0 0 30px rgba(59, 130, 246, 0.65) !important;
+      }
+
+      .tornado-grid.has-line-highlight .tornado-tile.line-dimmed {
+        opacity: 0.28 !important;
+        filter: grayscale(0.85) brightness(0.75) !important;
+        transform: scale(0.96);
+      }
+
+      .tornado-grid.has-line-highlight .tornado-tile.line-glow {
+        opacity: 1 !important;
+        filter: none !important;
+        border-color: #fde047 !important;
+        box-shadow:
+          0 0 18px rgba(250, 204, 21, 0.9),
+          0 0 32px rgba(56, 189, 248, 0.55) !important;
+        transform: translateY(-2px) scale(1.03);
+        z-index: 5;
+      }
+      /* Sa umpisa (wala pang napindot na top/side pic): naka-gray out lahat ng tiles */
+      .tornado-grid:not(.has-line-highlight) .tornado-tile {
+        opacity: 0.28 !important;
+        filter: grayscale(0.85) brightness(0.75) !important;
+      }
+
+      /* Glow ng top at side headers sa umpisa (kapag wala pang napipindot) */
+      .tornado-grid:not(.has-line-highlight)
+        .picture-header-box.header-clickable {
+        border-color: #38bdf8;
+        box-shadow:
+          0 0 12px rgba(56, 189, 248, 0.55),
+          0 0 22px rgba(59, 130, 246, 0.3) !important;
+        animation: headerIdlePulse 2.2s ease-in-out infinite;
+      }
+
+      @keyframes headerIdlePulse {
+        0%,
+        100% {
+          box-shadow:
+            0 0 10px rgba(56, 189, 248, 0.45),
+            0 0 18px rgba(59, 130, 246, 0.25);
+        }
+        50% {
+          box-shadow:
+            0 0 18px rgba(56, 189, 248, 0.85),
+            0 0 30px rgba(59, 130, 246, 0.5);
+        }
+      }
+
+      /* Kapag napindot na ang top/side pic */
+      .picture-header-box.header-selected {
+        border-color: #38bdf8 !important;
+        box-shadow:
+          0 0 16px rgba(56, 189, 248, 0.95),
+          0 0 30px rgba(59, 130, 246, 0.65) !important;
+        animation: none !important;
+      }
+
+      /* Kapag may napindot na header: gray out ang hindi kasama */
+      .tornado-grid.has-line-highlight .tornado-tile.line-dimmed {
+        opacity: 0.28 !important;
+        filter: grayscale(0.85) brightness(0.75) !important;
+        transform: scale(0.96);
+      }
+
+      /* Glow ng napiling row/column o intersected tile */
+      .tornado-grid.has-line-highlight .tornado-tile.line-glow {
+        opacity: 1 !important;
+        filter: none !important;
+        border-color: #fde047 !important;
+        box-shadow:
+          0 0 18px rgba(250, 204, 21, 0.9),
+          0 0 32px rgba(56, 189, 248, 0.55) !important;
+        transform: translateY(-2px) scale(1.03);
+        z-index: 5;
+      }
 
       .fighter-turn-badge {
         font-size: 0.7rem;
@@ -3010,12 +3102,43 @@
         background: #64748b;
         color: #ffffff;
       }
+      @keyframes tileIntersectFloatIn {
+        0% {
+          opacity: 0.25;
+          transform: translateY(14px) scale(0.9);
+        }
+        70% {
+          opacity: 1;
+          transform: translateY(-8px) scale(1.08);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(-4px) scale(1.05);
+        }
+      }
+
+      @keyframes tileFloatBob {
+        0%,
+        100% {
+          transform: translateY(-3px) scale(1.05);
+        }
+        50% {
+          transform: translateY(-10px) scale(1.07);
+        }
+      }
+
+      .tornado-grid.has-line-highlight .tornado-tile.line-glow.intersect-float {
+        animation:
+          tileIntersectFloatIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+          tileFloatBob 1.9s ease-in-out 0.42s infinite;
+        z-index: 10;
+      }
     </style>
 
     <div id="wordEditorModal">
       <div class="we-panel">
         <div class="we-head">
-          <h2>📝 Edit Picture Boxes, ? Boxes & Questions</h2>
+          <h2>📝 Edit Picture Boxes & Questions</h2>
           <div class="we-actions">
             <label
               style="
@@ -3567,8 +3690,19 @@
         const withHeader = tornadoBoard.withHeader !== false;
         const withPictureBox = Boolean(tornadoBoard.withPictureBox);
 
+        const selRow =
+          highlightedBoardLine && typeof highlightedBoardLine.row === "number"
+            ? highlightedBoardLine.row
+            : null;
+        const selCol =
+          highlightedBoardLine && typeof highlightedBoardLine.col === "number"
+            ? highlightedBoardLine.col
+            : null;
+        const hasLineFilter = selRow !== null || selCol !== null;
+
         const totalCols = cols + 1;
         grid.style.gridTemplateColumns = `repeat(${totalCols}, minmax(95px, 1fr))`;
+        grid.classList.toggle("has-line-highlight", hasLineFilter);
 
         const hasActiveTeam = activeTurnTeamId !== null;
         let html = "";
@@ -3581,8 +3715,13 @@
               label: "",
               imgSrc: "",
             };
+            const isColSelected = selCol === c;
             html += `
-        <div class="picture-header-box" title="Top Picture #${c + 1}">
+        <div
+          class="picture-header-box header-clickable ${isColSelected ? "header-selected" : ""}"
+          title="Column ${c + 1} (click to highlight column)"
+          onclick="toggleBoardLineHighlight('col', ${c})"
+        >
           ${renderPictureBoxContent(topPic)}
         </div>`;
           }
@@ -3599,8 +3738,13 @@
             label: "",
             imgSrc: "",
           };
+          const isRowSelected = selRow === r;
           html += `
-      <div class="picture-header-box" title="Side #${r + 1}">
+      <div
+        class="picture-header-box header-clickable ${isRowSelected ? "header-selected" : ""}"
+        title="Row ${r + 1} (click to highlight row)"
+        onclick="toggleBoardLineHighlight('row', ${r})"
+      >
         ${renderPictureBoxContent(sidePic)}
       </div>`;
 
@@ -3624,10 +3768,31 @@
               !hasActiveTeam && !tile.revealed && !tile.burned;
             const isDisabled = !hasActiveTeam || tile.revealed || tile.burned;
 
+            let isInHighlightedLine = false;
+            if (selRow !== null && selCol !== null) {
+              isInHighlightedLine = r === selRow && c === selCol;
+            } else if (selRow !== null) {
+              isInHighlightedLine = r === selRow;
+            } else if (selCol !== null) {
+              isInHighlightedLine = c === selCol;
+            }
+
+            const isIntersectionGlow =
+              selRow !== null &&
+              selCol !== null &&
+              r === selRow &&
+              c === selCol;
+
             let classes = ["tornado-tile", `type-${tile.type}`];
             if (tile.revealed) classes.push("revealed");
             if (tile.burned) classes.push("burned");
             if (isLockedByTurn) classes.push("tile-turn-locked");
+            if (hasLineFilter) {
+              classes.push(isInHighlightedLine ? "line-glow" : "line-dimmed");
+              if (isIntersectionGlow) {
+                classes.push("intersect-float");
+              }
+            }
 
             if (tile.revealed) {
               html += `
@@ -3697,6 +3862,22 @@
         }
 
         grid.innerHTML = html;
+      }
+
+      let highlightedBoardLine = { row: null, col: null };
+
+      function toggleBoardLineHighlight(axis, index) {
+        if (!highlightedBoardLine) {
+          highlightedBoardLine = { row: null, col: null };
+        }
+        if (axis === "row") {
+          highlightedBoardLine.row =
+            highlightedBoardLine.row === index ? null : index;
+        } else if (axis === "col") {
+          highlightedBoardLine.col =
+            highlightedBoardLine.col === index ? null : index;
+        }
+        renderTornadoBoard();
       }
       function handleBoardTileClick(tileIdx) {
         if (activeTurnTeamId === null) {
@@ -3903,14 +4084,21 @@
         renderTornadoBoard();
       }
       function shuffleBoardTilesList(tilesArr) {
-        const copy = [...tilesArr];
-        for (let i = copy.length - 1; i > 0; i--) {
+        const rewardsPool = tilesArr.map((tile) => ({
+          type: tile.type || "points",
+          points: typeof tile.points === "number" ? tile.points : 20,
+        }));
+
+        for (let i = rewardsPool.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
+          [rewardsPool[i], rewardsPool[j]] = [rewardsPool[j], rewardsPool[i]];
         }
-        return copy.map((tile, idx) => ({
+
+        return tilesArr.map((tile, idx) => ({
           ...tile,
           index: idx,
+          type: rewardsPool[idx].type,
+          points: rewardsPool[idx].points,
           revealed: false,
           burned: false,
         }));
@@ -3919,22 +4107,19 @@
       function resetBoardReveals(silent = false) {
         if (
           !silent &&
-          !confirm("Gawing available ulit ang lahat ng boxes sa board?")
+          !confirm(
+            "Do yo want to reset the board and make the revealed boxes available again?",
+          )
         ) {
           return;
         }
         if (Array.isArray(tornadoBoard.tiles)) {
-          tornadoBoard.tiles = tornadoBoard.tiles.map((tile, idx) => ({
-            ...tile,
-            index: idx,
-            revealed: false,
-            burned: false,
-          }));
+          tornadoBoard.tiles = shuffleBoardTilesList(tornadoBoard.tiles);
         }
         saveTornadoBoardStorage();
         renderTornadoBoard();
         if (!silent) {
-          showEffectToast("✅ The board has been reset", "points");
+          showEffectToast("✅ Rewards shuffled and board reset", "points");
         }
       }
 
@@ -4199,7 +4384,7 @@
           ${
             withPictureBox && hasPic
               ? `<img src="${escapeAttr(tile.imgSrc)}" alt="" onerror="this.style.display='none'" />`
-              : `<span>${customBoxText ? escapeAttr(customBoxText) : `? #${idx + 1} ${meta.icon}`}</span>`
+              : `<span>${customBoxText ? escapeAttr(customBoxText) : ` #${idx + 1} ${meta.icon}`}</span>`
           }
           <span>${withPictureBox ? (hasPic ? "🖼️ Picture Set" : "⚠️ Needs Pic") : meta.label}</span>
           <span style="font-size:0.64rem;color:${hasQ ? "#86efac" : "#93c5fd"};">${hasQ ? "❓ Questions" : customBoxText ? "📝 Custom Text" : "⚡ Free"}</span>
@@ -4229,7 +4414,7 @@
           if (!tile) return;
 
           document.getElementById("tbInspectorTitle").innerText =
-            `? Box #${selectedEditorTarget.index + 1} Settings`;
+            `Edit Box #${selectedEditorTarget.index + 1} `;
 
           const tilePicWrap = document.getElementById("tbTilePictureFieldWrap");
           if (tilePicWrap) {
