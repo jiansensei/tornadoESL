@@ -47,24 +47,54 @@
         color: var(--ink);
         background:
           radial-gradient(
-            1100px 620px at 12% -8%,
-            rgba(56, 189, 248, 0.22),
-            transparent 60%
+            900px 420px at 50% 105%,
+            rgba(254, 240, 138, 0.55),
+            rgba(253, 186, 116, 0.25) 45%,
+            transparent 75%
           ),
-          radial-gradient(
-            950px 540px at 90% 4%,
-            rgba(139, 92, 246, 0.22),
-            transparent 60%
-          ),
-          radial-gradient(
-            1000px 600px at 50% 115%,
-            rgba(14, 165, 233, 0.18),
-            transparent 62%
-          ),
-          linear-gradient(145deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+          linear-gradient(
+            180deg,
+            #60a5fa 0%,
+            #93c5fd 38%,
+            #bae6fd 68%,
+            #fef3c7 100%
+          );
         background-attachment: fixed;
         position: relative;
         overflow-x: hidden;
+      }
+
+      .sky-rainbow-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      .sky-rainbow-layer::before {
+        content: "";
+        position: fixed;
+        left: 50%;
+        bottom: -240px;
+        width: 1180px;
+        height: 620px;
+        transform: translateX(-50%);
+        border-radius: 620px 620px 0 0;
+        background: radial-gradient(
+          ellipse at 50% 100%,
+          transparent 56%,
+          rgba(167, 139, 250, 0.22) 60%,
+          rgba(96, 165, 250, 0.24) 65%,
+          rgba(52, 211, 153, 0.22) 70%,
+          rgba(250, 204, 21, 0.26) 75%,
+          rgba(251, 146, 60, 0.24) 80%,
+          rgba(248, 113, 113, 0.22) 85%,
+          transparent 90%
+        );
+        filter: blur(10px);
+        opacity: 0.78;
+        animation: rainbowBreathe 9s ease-in-out infinite alternate;
       }
 
       body::before {
@@ -72,18 +102,31 @@
         position: fixed;
         inset: 0;
         background-image:
-          radial-gradient(rgba(125, 211, 252, 0.14) 1px, transparent 1px),
-          repeating-linear-gradient(
-            -18deg,
-            rgba(56, 189, 248, 0.04) 0px,
-            rgba(56, 189, 248, 0.04) 2px,
-            transparent 2px,
-            transparent 36px
+          radial-gradient(
+            ellipse 170px 58px at 14% 22%,
+            rgba(255, 255, 255, 0.82) 0%,
+            rgba(255, 255, 255, 0.45) 55%,
+            transparent 74%
+          ),
+          radial-gradient(
+            ellipse 210px 68px at 46% 15%,
+            rgba(255, 255, 255, 0.78) 0%,
+            rgba(255, 255, 255, 0.4) 55%,
+            transparent 75%
+          ),
+          radial-gradient(
+            ellipse 185px 62px at 78% 26%,
+            rgba(255, 255, 255, 0.84) 0%,
+            rgba(255, 255, 255, 0.45) 55%,
+            transparent 74%
+          ),
+          radial-gradient(
+            ellipse 150px 50px at 92% 44%,
+            rgba(255, 255, 255, 0.65) 0%,
+            transparent 72%
           );
-        background-size:
-          28px 28px,
-          240px 240px;
-        animation: windDrift 18s linear infinite;
+        background-size: 100% 100%;
+        animation: cloudsDrift 42s linear infinite;
         pointer-events: none;
         z-index: 0;
       }
@@ -91,42 +134,37 @@
       body::after {
         content: "";
         position: fixed;
-        top: -55%;
-        left: -55%;
-        width: 210%;
-        height: 210%;
-        background: conic-gradient(
-          from 0deg,
-          transparent 0deg,
-          rgba(56, 189, 248, 0.08) 55deg,
-          transparent 110deg,
-          rgba(251, 191, 36, 0.06) 210deg,
-          transparent 280deg
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.14) 0%,
+          transparent 35%,
+          rgba(255, 251, 235, 0.25) 100%
         );
-        animation: rotateBg 24s linear infinite;
         pointer-events: none;
         z-index: 0;
       }
 
-      @keyframes windDrift {
-        from {
-          background-position:
-            0 0,
-            0 0;
+      @keyframes cloudsDrift {
+        0% {
+          transform: translateX(-8%);
         }
-        to {
-          background-position:
-            140px 56px,
-            480px -160px;
+        50% {
+          transform: translateX(8%);
+        }
+        100% {
+          transform: translateX(-8%);
         }
       }
 
-      @keyframes rotateBg {
-        from {
-          transform: rotate(0deg);
+      @keyframes rainbowBreathe {
+        0% {
+          opacity: 0.62;
+          transform: translateX(-50%) scale(0.98);
         }
-        to {
-          transform: rotate(360deg);
+        100% {
+          opacity: 0.88;
+          transform: translateX(-50%) scale(1.03);
         }
       }
 
@@ -446,6 +484,13 @@
           box-shadow 0.2s,
           border-color 0.2s,
           opacity 0.25s;
+      }
+
+      .tornado-tile .tile-pic-thumb {
+        max-width: 100%;
+        max-height: 44px;
+        object-fit: contain;
+        border-radius: 6px;
       }
 
       #mingleModal.has-active-turn .tornado-tile:not(:disabled):hover {
@@ -1632,6 +1677,7 @@
     </style>
   </head>
   <body class="team-mode-on">
+    <div class="sky-rainbow-layer" aria-hidden="true"></div>
     <div class="effect-banner-toast" id="effectToast"></div>
 
     <div class="storm-fx-overlay" id="stormFxOverlay">
@@ -1764,9 +1810,9 @@
 
     <div id="classroom-wrapper"></div>
 
-    <div id="teacher-station">
+    <!-- <div id="teacher-station">
       <div class="teacher-block">先生</div>
-    </div>
+    </div> -->
 
     <div class="modal" id="mingleModal">
       <div class="modal-header">
@@ -2780,6 +2826,10 @@
         border: 2px dashed #2563eb !important;
         background: #dbeafe !important;
       }
+      .tb-editor-pic.missing-pic {
+        border-color: #ef4444;
+        background: #fef2f2;
+      }
       .tb-editor-pic img {
         max-width: 100%;
         max-height: 36px;
@@ -2813,6 +2863,16 @@
       .tb-editor-tile.selected {
         border-color: #fbbf24;
         box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.55);
+      }
+      .tb-editor-tile.missing-pic {
+        border-color: #ef4444;
+        background: #3f1515;
+      }
+      .tb-editor-tile img {
+        max-width: 100%;
+        max-height: 32px;
+        object-fit: contain;
+        border-radius: 4px;
       }
 
       .tb-inspector-card {
@@ -2885,6 +2945,69 @@
         border-radius: 8px;
         margin-bottom: 6px;
       }
+      .side-text-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.78);
+        backdrop-filter: blur(6px);
+        z-index: 9600;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .side-text-modal.open {
+        display: flex;
+      }
+      .side-text-card {
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 18px;
+        max-width: 440px;
+        width: 100%;
+        padding: 22px 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        border: 2px solid #7c3aed;
+      }
+      .side-text-card h3 {
+        margin: 0 0 12px;
+        font-size: 1.1rem;
+        color: #0f172a;
+      }
+      .side-text-card input[type="text"] {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        font-family: inherit;
+        margin-bottom: 14px;
+      }
+      .side-text-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .side-text-btn {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .side-text-save {
+        background: #10b981;
+        color: #ffffff;
+      }
+      .side-text-clear {
+        background: #f59e0b;
+        color: #ffffff;
+      }
+      .side-text-cancel {
+        background: #64748b;
+        color: #ffffff;
+      }
     </style>
 
     <div id="wordEditorModal">
@@ -2934,7 +3057,7 @@
               />
             </label>
             <label
-              >Top Pic Cols
+              >Top Cols
               <input
                 type="number"
                 id="tbColsInput"
@@ -2945,7 +3068,7 @@
               />
             </label>
             <label
-              >Side Pic Rows
+              >Side Rows
               <input
                 type="number"
                 id="tbRowsInput"
@@ -2954,6 +3077,22 @@
                 value="2"
                 onchange="resizeEditorBoardGrid()"
               />
+            </label>
+            <label class="tb-check-row"
+              ><input
+                type="checkbox"
+                id="tbWithHeaderCheck"
+                onchange="updateBoardOptionFlag('withHeader', this.checked)"
+              />
+              With Header
+            </label>
+            <label class="tb-check-row"
+              ><input
+                type="checkbox"
+                id="tbWithPictureBoxCheck"
+                onchange="updateBoardOptionFlag('withPictureBox', this.checked)"
+              />
+              With Picture Box
             </label>
             <button
               type="button"
@@ -2997,16 +3136,67 @@
                   margin-bottom: 6px;
                 "
               >
-                Pwede mag-<b>drag &amp; drop ng image</b> direkta sa
-                <b>Picture</b> box, o i-click ang <b>Picture</b> / <b>?</b> box
-                para i-edit:
+                You<b> can drag &amp; drop an image</b> directly to
+                <b>Picture</b> box, or click the <b>Picture</b> or
+                <b>Question</b> box to edit:
               </div>
               <div class="tb-editor-grid" id="tbEditorGrid"></div>
             </div>
 
             <div class="tb-inspector-card" id="tbInspectorCard">
               <div id="tbQuestionBoxInspector">
-                <h3 id="tbInspectorTitle">? Box #1 Settings</h3>
+                <h3 id="tbInspectorTitle">Box #1 Edit</h3>
+
+                <div
+                  class="tb-field"
+                  id="tbTilePictureFieldWrap"
+                  style="display: none"
+                >
+                  <label>Required Picture Box Image</label>
+                  <div
+                    class="tb-pic-dropzone"
+                    id="tbTilePicDropzone"
+                    ondragover="handleBoardPicDragOver(event)"
+                    ondragleave="handleBoardPicDragLeave(event)"
+                    ondrop="
+                      handleBoardPicDrop(
+                        event,
+                        'tile',
+                        selectedEditorTarget.index,
+                      )
+                    "
+                  >
+                    <img
+                      id="tbTilePicPreviewImg"
+                      src=""
+                      alt=""
+                      style="display: none"
+                    />
+                    <div
+                      id="tbTilePicDropHint"
+                      style="
+                        font-size: 0.78rem;
+                        font-weight: 700;
+                        color: #0369a1;
+                      "
+                    >
+                      Required: I-drag &amp; drop o pumili ng larawan
+                    </div>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style="margin-top: 8px"
+                    onchange="handleTilePicUpload(event)"
+                  />
+                  <input
+                    type="text"
+                    id="tbTilePicUrlInput"
+                    placeholder="Or paste Image URL (required)"
+                    style="margin-top: 6px"
+                    oninput="updateSelectedTileField('imgSrc', this.value)"
+                  />
+                </div>
 
                 <div class="tb-field">
                   <label for="tbTileTypeSelect">Box Effect Type</label>
@@ -3065,7 +3255,7 @@
                     ></textarea>
                   </div>
                   <div class="tb-field">
-                    <label for="tbTileAnswerInput">Sagot / Answer</label>
+                    <label for="tbTileAnswerInput">Answer</label>
                     <input
                       type="text"
                       id="tbTileAnswerInput"
@@ -3144,7 +3334,49 @@
         </div>
       </div>
     </div>
-
+    <div
+      class="side-text-modal"
+      id="sideTextModal"
+      onclick="if (event.target === this) closeSideTextModal();"
+    >
+      <div class="side-text-card">
+        <h3 id="sideTextModalTitle">Side Box #1 Text</h3>
+        <input
+          type="text"
+          id="sideTextModalInput"
+          placeholder="Mag-type ng text para sa box..."
+          onkeydown="
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              saveSideTextModal();
+            }
+          "
+        />
+        <div class="side-text-actions">
+          <button
+            type="button"
+            class="side-text-btn side-text-clear"
+            onclick="clearSideTextModal()"
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            class="side-text-btn side-text-cancel"
+            onclick="closeSideTextModal()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="side-text-btn side-text-save"
+            onclick="saveSideTextModal()"
+          >
+            Save Text
+          </button>
+        </div>
+      </div>
+    </div>
     <script>
       const TORNADO_BOARD_KEY = "vss_tornado_board_v3";
 
@@ -3195,6 +3427,7 @@
             hasQuestion,
             question: hasQuestion ? qSample.question : "",
             answer: hasQuestion ? qSample.answer : "",
+            imgSrc: "",
             revealed: false,
             burned: false,
           });
@@ -3203,6 +3436,8 @@
           targetSentence: "Target Sentence",
           rows: safeRows,
           cols: safeCols,
+          withHeader: true,
+          withPictureBox: false,
           topPictures: createEmptyPictures(safeCols, "top"),
           sidePictures: createEmptyPictures(safeRows, "side"),
           tiles,
@@ -3251,6 +3486,12 @@
       function loadTornadoBoard() {
         if (!tornadoBoard || !Array.isArray(tornadoBoard.tiles)) {
           tornadoBoard = buildDefaultTornadoBoard(2, 5);
+        }
+        if (typeof tornadoBoard.withHeader !== "boolean") {
+          tornadoBoard.withHeader = true;
+        }
+        if (typeof tornadoBoard.withPictureBox !== "boolean") {
+          tornadoBoard.withPictureBox = false;
         }
       }
 
@@ -3309,23 +3550,33 @@
 
         const rows = Math.max(1, parseInt(tornadoBoard.rows, 10) || 2);
         const cols = Math.max(1, parseInt(tornadoBoard.cols, 10) || 5);
+        const withHeader = tornadoBoard.withHeader !== false;
+        const withPictureBox = Boolean(tornadoBoard.withPictureBox);
 
-        grid.style.gridTemplateColumns = `repeat(${cols + 1}, minmax(95px, 1fr))`;
+        const totalCols = cols + 1;
+        grid.style.gridTemplateColumns = `repeat(${totalCols}, minmax(95px, 1fr))`;
 
         const hasActiveTeam = activeTurnTeamId !== null;
         let html = "";
 
-        html += `<div class="corner-missing-cell" aria-hidden="true"></div>`;
-        for (let c = 0; c < cols; c++) {
-          const topPic = (tornadoBoard.topPictures &&
-            tornadoBoard.topPictures[c]) || {
-            label: "",
-            imgSrc: "",
-          };
-          html += `
-            <div class="picture-header-box" title="Top Picture #${c + 1}">
-              ${renderPictureBoxContent(topPic)}
-            </div>`;
+        if (withHeader) {
+          html += `<div class="corner-missing-cell" aria-hidden="true"></div>`;
+          for (let c = 0; c < cols; c++) {
+            const topPic = (tornadoBoard.topPictures &&
+              tornadoBoard.topPictures[c]) || {
+              label: "",
+              imgSrc: "",
+            };
+            html += `
+        <div class="picture-header-box" title="Top Picture #${c + 1}">
+          ${renderPictureBoxContent(topPic)}
+        </div>`;
+          }
+        } else {
+          html += `<div class="corner-missing-cell" aria-hidden="true"></div>`;
+          for (let c = 0; c < cols; c++) {
+            html += `<div class="corner-missing-cell" aria-hidden="true"></div>`;
+          }
         }
 
         for (let r = 0; r < rows; r++) {
@@ -3334,10 +3585,11 @@
             label: "",
             imgSrc: "",
           };
+          const sideText = (sidePic.label || "").trim();
           html += `
-            <div class="picture-header-box" title="Side Picture #${r + 1}">
-              ${renderPictureBoxContent(sidePic)}
-            </div>`;
+      <div class="picture-header-box" title="Side #${r + 1}">
+        <div class="picture-placeholder-text">${escapeAttr(sideText || `Side #${r + 1}`)}</div>
+      </div>`;
 
           for (let c = 0; c < cols; c++) {
             const idx = r * cols + c;
@@ -3348,6 +3600,7 @@
               hasQuestion: false,
               question: "",
               answer: "",
+              imgSrc: "",
               revealed: false,
               burned: false,
             };
@@ -3364,46 +3617,67 @@
 
             if (tile.revealed) {
               html += `
-    <button
-      type="button"
-      class="${classes.join(" ")}"
-      title="Already picked"
-      aria-disabled="true"
-      disabled
-    >
-      <span class="tile-effect-icon">${meta.icon}</span>
-      <span class="tile-effect-label">${meta.label}</span>
-    </button>`;
+          <button
+            type="button"
+            class="${classes.join(" ")}"
+            title="Already picked"
+            aria-disabled="true"
+            disabled
+          >
+            <span class="tile-effect-icon">${meta.icon}</span>
+            <span class="tile-effect-label">${meta.label}</span>
+          </button>`;
             } else if (tile.burned) {
               html += `
-                <button type="button" class="${classes.join(" ")}" disabled>
-                  <span class="tile-effect-icon">❌</span>
-                  <span class="tile-effect-label">LOCKED</span>
-                </button>`;
+          <button type="button" class="${classes.join(" ")}" disabled>
+            <span class="tile-effect-icon">❌</span>
+            <span class="tile-effect-label">LOCKED</span>
+          </button>`;
+            } else if (withPictureBox) {
+              const picSrc = (tile.imgSrc || "").trim();
+              const hasQText = Boolean(
+                tile.hasQuestion && (tile.question || "").trim(),
+              );
+              const qBadge = hasQText
+                ? `<span class="tile-sub-meta">❓</span>`
+                : `<span class="tile-sub-meta no-q">❓</span>`;
+              html += `
+          <button
+            type="button"
+            class="${classes.join(" ")}"
+            ${isDisabled ? "disabled" : ""}
+            onclick="handleBoardTileClick(${idx})"
+          >
+            ${
+              picSrc
+                ? `<img class="tile-pic-thumb" src="${escapeAttr(picSrc)}" alt="Picture Box #${idx + 1}" onerror="this.style.display='none'" />`
+                : `<span class="q-mark-symbol">?</span>`
+            }
+            ${qBadge}
+          </button>`;
             } else {
               const hasQText = Boolean(
                 tile.hasQuestion && (tile.question || "").trim(),
               );
               const qBadge = hasQText
-                ? `<span class="tile-sub-meta">❓ Question</span>`
-                : `<span class="tile-sub-meta no-q">⚡ Direct</span>`;
+                ? `<span class="tile-sub-meta">❓</span>`
+                : `<span class="tile-sub-meta no-q">❓</span>`;
               html += `
-                <button
-                  type="button"
-                  class="${classes.join(" ")}"
-                  ${isDisabled ? "disabled" : ""}
-                  onclick="handleBoardTileClick(${idx})"
-                >
-                  <span class="q-mark-symbol">?</span>
-                  ${qBadge}
-                </button>`;
+          <button
+            type="button"
+            class="${classes.join(" ")}"
+            ${isDisabled ? "disabled" : ""}
+            onclick="handleBoardTileClick(${idx})"
+          >
+            <span class="q-mark-symbol">?</span>
+            ${qBadge}
+          </button>`;
             }
           }
         }
 
         grid.innerHTML = html;
       }
-
       function handleBoardTileClick(tileIdx) {
         if (activeTurnTeamId === null) {
           showEffectToast(
@@ -3642,6 +3916,12 @@
 
       function openWordEditor() {
         boardDraft = JSON.parse(JSON.stringify(tornadoBoard));
+        if (typeof boardDraft.withHeader !== "boolean") {
+          boardDraft.withHeader = true;
+        }
+        if (typeof boardDraft.withPictureBox !== "boolean") {
+          boardDraft.withPictureBox = false;
+        }
         selectedEditorTarget = { kind: "tile", index: 0 };
         renderBoardSetupEditor();
         document.getElementById("wordEditorModal").classList.add("open");
@@ -3649,6 +3929,11 @@
 
       function closeWordEditor() {
         document.getElementById("wordEditorModal").classList.remove("open");
+      }
+
+      function updateBoardOptionFlag(flagName, checked) {
+        boardDraft[flagName] = Boolean(checked);
+        renderBoardSetupEditor();
       }
 
       function resizeEditorBoardGrid() {
@@ -3707,6 +3992,7 @@
             hasQuestion: Boolean(existing.hasQuestion),
             question: existing.question || "",
             answer: existing.answer || "",
+            imgSrc: existing.imgSrc || "",
             revealed: false,
             burned: false,
           });
@@ -3719,6 +4005,11 @@
             "Target Sentence",
           rows,
           cols,
+          withHeader:
+            boardDraft.withHeader !== undefined
+              ? Boolean(boardDraft.withHeader)
+              : true,
+          withPictureBox: Boolean(boardDraft.withPictureBox),
           topPictures: nextTop,
           sidePictures: nextSide,
           tiles: nextTiles,
@@ -3751,8 +4042,15 @@
           document.getElementById("tbTargetSentenceInput").value ||
           boardDraft.targetSentence ||
           "Target Sentence";
+        const prevWithHeader =
+          boardDraft.withHeader !== undefined
+            ? Boolean(boardDraft.withHeader)
+            : true;
+        const prevWithPictureBox = Boolean(boardDraft.withPictureBox);
         boardDraft = buildDefaultTornadoBoard(rows, cols);
         boardDraft.targetSentence = prevSentence;
+        boardDraft.withHeader = prevWithHeader;
+        boardDraft.withPictureBox = prevWithPictureBox;
         renderBoardSetupEditor();
       }
 
@@ -3774,37 +4072,52 @@
 
         const rows = boardDraft.rows || 2;
         const cols = boardDraft.cols || 5;
+        const withHeader = boardDraft.withHeader !== false;
+        const withPictureBox = Boolean(boardDraft.withPictureBox);
 
         document.getElementById("tbTargetSentenceInput").value =
           boardDraft.targetSentence || "Target Sentence";
         document.getElementById("tbRowsInput").value = rows;
         document.getElementById("tbColsInput").value = cols;
+        document.getElementById("tbWithHeaderCheck").checked = withHeader;
+        document.getElementById("tbWithPictureBoxCheck").checked =
+          withPictureBox;
         gridEl.style.gridTemplateColumns = `repeat(${cols + 1}, minmax(82px, 1fr))`;
 
-        let html = `<div class="tb-editor-corner">Missing</div>`;
+        let html = "";
+        if (withHeader) {
+          html += `<div class="tb-editor-corner">Missing</div>`;
 
-        for (let c = 0; c < cols; c++) {
-          const pic = boardDraft.topPictures[c] || { label: "", imgSrc: "" };
-          const isSel =
-            selectedEditorTarget.kind === "top" &&
-            selectedEditorTarget.index === c;
-          html += `
-            <button
-              type="button"
-              class="tb-editor-pic ${isSel ? "selected" : ""}"
-              onclick="selectEditorTarget('top', ${c})"
-              ondragover="handleBoardPicDragOver(event)"
-              ondragleave="handleBoardPicDragLeave(event)"
-              ondrop="handleBoardPicDrop(event, 'top', ${c})"
-              title="Click or drag & drop image"
-            >
-              ${
-                pic.imgSrc
-                  ? `<img src="${escapeAttr(pic.imgSrc)}" alt="" onerror="this.style.display='none'" />`
-                  : `<span>🖼️ Top #${c + 1}</span>`
-              }
-              <span style="font-size:0.65rem;color:#334155;">${escapeAttr(pic.label || (pic.imgSrc ? "Image Set" : "Drop Pic"))}</span>
-            </button>`;
+          for (let c = 0; c < cols; c++) {
+            const pic = boardDraft.topPictures[c] || { label: "", imgSrc: "" };
+            const topText = (pic.label || "").trim();
+            const isSel =
+              selectedEditorTarget.kind === "top" &&
+              selectedEditorTarget.index === c;
+            html += `
+        <button
+          type="button"
+          class="tb-editor-pic ${isSel ? "selected" : ""}"
+          onclick="openHeaderTextModal('top', ${c}); selectEditorTarget('top', ${c});"
+          ondragover="handleBoardPicDragOver(event)"
+          ondragleave="handleBoardPicDragLeave(event)"
+          ondrop="handleBoardPicDrop(event, 'top', ${c})"
+          title="Click para mag-input ng text o i-drag & drop ang larawan"
+        >
+          ${
+            topText
+              ? `<span>${escapeAttr(topText)}</span><span style="font-size:0.62rem;color:#64748b;">✏️ Top Text</span>`
+              : pic.imgSrc
+                ? `<img src="${escapeAttr(pic.imgSrc)}" alt="" onerror="this.style.display='none'" /><span style="font-size:0.65rem;color:#334155;">Image Set</span>`
+                : `<span>🖼️ Top #${c + 1}</span><span style="font-size:0.62rem;color:#64748b;">+ Text / Pic</span>`
+          }
+        </button>`;
+          }
+        } else {
+          html += `<div class="tb-editor-corner"></div>`;
+          for (let c = 0; c < cols; c++) {
+            html += `<div class="tb-editor-corner"></div>`;
+          }
         }
 
         for (let r = 0; r < rows; r++) {
@@ -3812,26 +4125,17 @@
             label: "",
             imgSrc: "",
           };
-          const isSideSel =
-            selectedEditorTarget.kind === "side" &&
-            selectedEditorTarget.index === r;
+          const sideDisplayText = (sidePic.label || "").trim();
           html += `
-            <button
-              type="button"
-              class="tb-editor-pic ${isSideSel ? "selected" : ""}"
-              onclick="selectEditorTarget('side', ${r})"
-              ondragover="handleBoardPicDragOver(event)"
-              ondragleave="handleBoardPicDragLeave(event)"
-              ondrop="handleBoardPicDrop(event, 'side', ${r})"
-              title="Click or drag & drop image"
-            >
-              ${
-                sidePic.imgSrc
-                  ? `<img src="${escapeAttr(sidePic.imgSrc)}" alt="" onerror="this.style.display='none'" />`
-                  : `<span>🖼️ Side #${r + 1}</span>`
-              }
-              <span style="font-size:0.65rem;color:#334155;">${escapeAttr(sidePic.label || (sidePic.imgSrc ? "Image Set" : "Drop Pic"))}</span>
-            </button>`;
+      <button
+        type="button"
+        class="tb-editor-pic"
+        onclick="openHeaderTextModal('side', ${r})"
+        title="Click para maglagay ng text sa Side #${r + 1}"
+      >
+        <span>${sideDisplayText ? escapeAttr(sideDisplayText) : `Side #${r + 1}`}</span>
+        <span style="font-size:0.62rem;color:#64748b;">${sideDisplayText ? "✏️ Edit Text" : "+ Add Text"}</span>
+      </button>`;
 
           for (let c = 0; c < cols; c++) {
             const idx = r * cols + c;
@@ -3843,16 +4147,25 @@
             const hasQ = Boolean(
               tile.hasQuestion && (tile.question || "").trim(),
             );
+            const hasPic = Boolean((tile.imgSrc || "").trim());
+            const isMissingReqPic = withPictureBox && !hasPic;
             html += `
-              <button
-                type="button"
-                class="tb-editor-tile ${isTileSel ? "selected" : ""}"
-                onclick="selectEditorTarget('tile', ${idx})"
-              >
-                <span>? #${idx + 1} ${meta.icon}</span>
-                <span>${meta.label}</span>
-                <span style="font-size:0.64rem;color:${hasQ ? "#86efac" : "#93c5fd"};">${hasQ ? "❓ May Tanong" : "⚡ Direct"}</span>
-              </button>`;
+        <button
+          type="button"
+          class="tb-editor-tile ${isTileSel ? "selected" : ""} ${isMissingReqPic ? "missing-pic" : ""}"
+          onclick="selectEditorTarget('tile', ${idx})"
+          ondragover="handleBoardPicDragOver(event)"
+          ondragleave="handleBoardPicDragLeave(event)"
+          ondrop="handleBoardPicDrop(event, 'tile', ${idx})"
+        >
+          ${
+            withPictureBox && hasPic
+              ? `<img src="${escapeAttr(tile.imgSrc)}" alt="" onerror="this.style.display='none'" />`
+              : `<span>? #${idx + 1} ${meta.icon}</span>`
+          }
+          <span>${withPictureBox ? (hasPic ? "🖼️ Picture Set" : "⚠️ Needs Pic") : meta.label}</span>
+          <span style="font-size:0.64rem;color:${hasQ ? "#86efac" : "#93c5fd"};">${hasQ ? "❓" : "❓"}</span>
+        </button>`;
           }
         }
 
@@ -3868,6 +4181,7 @@
       function renderSelectionInspector() {
         const qBoxInsp = document.getElementById("tbQuestionBoxInspector");
         const picBoxInsp = document.getElementById("tbPictureBoxInspector");
+        const withPictureBox = Boolean(boardDraft.withPictureBox);
 
         if (selectedEditorTarget.kind === "tile") {
           qBoxInsp.style.display = "block";
@@ -3877,7 +4191,30 @@
           if (!tile) return;
 
           document.getElementById("tbInspectorTitle").innerText =
-            `? Box #${selectedEditorTarget.index + 1} Settings`;
+            `Box #${selectedEditorTarget.index + 1} Edit`;
+
+          const tilePicWrap = document.getElementById("tbTilePictureFieldWrap");
+          if (tilePicWrap) {
+            tilePicWrap.style.display = withPictureBox ? "block" : "none";
+          }
+          const tilePicSrc = (tile.imgSrc || "").trim();
+          const tilePrevImg = document.getElementById("tbTilePicPreviewImg");
+          const tileHintEl = document.getElementById("tbTilePicDropHint");
+          const tileUrlInput = document.getElementById("tbTilePicUrlInput");
+          if (tileUrlInput) tileUrlInput.value = tile.imgSrc || "";
+          if (tilePrevImg && tileHintEl) {
+            if (tilePicSrc) {
+              tilePrevImg.src = tilePicSrc;
+              tilePrevImg.style.display = "block";
+              tileHintEl.innerText =
+                "Palitan sa pamamagitan ng drag & drop o file";
+            } else {
+              tilePrevImg.style.display = "none";
+              tileHintEl.innerText =
+                "Required: I-drag & drop o pumili ng larawan";
+            }
+          }
+
           document.getElementById("tbTileTypeSelect").value =
             tile.type || "points";
           document.getElementById("tbTilePointsInput").value =
@@ -3942,6 +4279,20 @@
             ? "block"
             : "none";
         }
+        if (field === "imgSrc") {
+          const prevImg = document.getElementById("tbTilePicPreviewImg");
+          const hintEl = document.getElementById("tbTilePicDropHint");
+          if (prevImg && hintEl) {
+            if (value && String(value).trim()) {
+              prevImg.src = String(value).trim();
+              prevImg.style.display = "block";
+              hintEl.innerText = "Palitan sa pamamagitan ng drag & drop o file";
+            } else {
+              prevImg.style.display = "none";
+              hintEl.innerText = "Required: I-drag & drop o pumili ng larawan";
+            }
+          }
+        }
       }
 
       function updateSelectedPictureField(field, value) {
@@ -3994,12 +4345,18 @@
           if (file.type.startsWith("image/")) {
             const reader = new FileReader();
             reader.onload = (ev) => {
-              const list =
-                kind === "top"
-                  ? boardDraft.topPictures
-                  : boardDraft.sidePictures;
-              if (list[index]) {
-                list[index].imgSrc = ev.target.result;
+              if (kind === "tile") {
+                if (boardDraft.tiles[index]) {
+                  boardDraft.tiles[index].imgSrc = ev.target.result;
+                }
+              } else {
+                const list =
+                  kind === "top"
+                    ? boardDraft.topPictures
+                    : boardDraft.sidePictures;
+                if (list[index]) {
+                  list[index].imgSrc = ev.target.result;
+                }
               }
               renderBoardSetupEditor();
             };
@@ -4013,10 +4370,16 @@
           (e.dataTransfer.getData("text/uri-list") ||
             e.dataTransfer.getData("text/plain"));
         if (droppedUrl && droppedUrl.trim()) {
-          const list =
-            kind === "top" ? boardDraft.topPictures : boardDraft.sidePictures;
-          if (list[index]) {
-            list[index].imgSrc = droppedUrl.trim();
+          if (kind === "tile") {
+            if (boardDraft.tiles[index]) {
+              boardDraft.tiles[index].imgSrc = droppedUrl.trim();
+            }
+          } else {
+            const list =
+              kind === "top" ? boardDraft.topPictures : boardDraft.sidePictures;
+            if (list[index]) {
+              list[index].imgSrc = droppedUrl.trim();
+            }
           }
           renderBoardSetupEditor();
         }
@@ -4033,6 +4396,17 @@
         reader.readAsDataURL(file);
       }
 
+      function handleTilePicUpload(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          updateSelectedTileField("imgSrc", e.target.result);
+          renderBoardSetupEditor();
+        };
+        reader.readAsDataURL(file);
+      }
+
       function escapeAttr(s) {
         return String(s ?? "")
           .replace(/"/g, "&quot;")
@@ -4043,6 +4417,26 @@
         boardDraft.targetSentence =
           document.getElementById("tbTargetSentenceInput").value ||
           "Target Sentence";
+        boardDraft.withHeader = Boolean(
+          document.getElementById("tbWithHeaderCheck").checked,
+        );
+        boardDraft.withPictureBox = Boolean(
+          document.getElementById("tbWithPictureBoxCheck").checked,
+        );
+
+        if (boardDraft.withPictureBox) {
+          const missingIdx = boardDraft.tiles.findIndex(
+            (t) => !(t.imgSrc || "").trim(),
+          );
+          if (missingIdx !== -1) {
+            selectedEditorTarget = { kind: "tile", index: missingIdx };
+            renderBoardSetupEditor();
+            alert(
+              `Kailangan ng picture ang lahat ng box kapag naka-check ang "With Picture Box". Maglagay muna ng larawan sa Box #${missingIdx + 1}.`,
+            );
+            return;
+          }
+        }
 
         tornadoBoard = JSON.parse(JSON.stringify(boardDraft));
         tornadoBoard.tiles.forEach((t, idx) => {
@@ -4126,6 +4520,7 @@
                 hasQuestion: Boolean(t.hasQuestion),
                 question: t.question || "",
                 answer: t.answer || "",
+                imgSrc: t.imgSrc || "",
                 revealed: Boolean(t.revealed),
                 burned: Boolean(t.burned),
               });
@@ -4134,6 +4529,9 @@
               targetSentence: b.targetSentence || "Target Sentence",
               rows,
               cols,
+              withHeader:
+                typeof b.withHeader === "boolean" ? b.withHeader : true,
+              withPictureBox: Boolean(b.withPictureBox),
               topPictures,
               sidePictures,
               tiles,
@@ -4178,6 +4576,57 @@
         },
         true,
       );
+      let activeHeaderTextTarget = null; // { kind: 'top' | 'side', index: number }
+
+      function openHeaderTextModal(kind, index) {
+        activeHeaderTextTarget = { kind, index };
+        const list =
+          kind === "top" ? boardDraft.topPictures : boardDraft.sidePictures;
+        const item = (list && list[index]) || { label: "", imgSrc: "" };
+        const prefix = kind === "top" ? "Top Header" : "Side Box";
+        document.getElementById("sideTextModalTitle").innerText =
+          `${prefix} #${index + 1} Text`;
+        const inputEl = document.getElementById("sideTextModalInput");
+        inputEl.value = item.label || "";
+        document.getElementById("sideTextModal").classList.add("open");
+        setTimeout(() => inputEl.focus(), 30);
+      }
+
+      function closeSideTextModal() {
+        document.getElementById("sideTextModal").classList.remove("open");
+        activeHeaderTextTarget = null;
+      }
+
+      function saveSideTextModal() {
+        if (!activeHeaderTextTarget) return;
+        const { kind, index } = activeHeaderTextTarget;
+        const listKey = kind === "top" ? "topPictures" : "sidePictures";
+        if (!Array.isArray(boardDraft[listKey])) {
+          boardDraft[listKey] = [];
+        }
+        const current = boardDraft[listKey][index] || {
+          id: `${kind}-${index}`,
+          label: "",
+          imgSrc: "",
+        };
+        const newText = document
+          .getElementById("sideTextModalInput")
+          .value.trim();
+        boardDraft[listKey][index] = {
+          ...current,
+          label: newText,
+          imgSrc: newText ? "" : current.imgSrc || "",
+        };
+        closeSideTextModal();
+        renderBoardSetupEditor();
+      }
+
+      function clearSideTextModal() {
+        if (!activeHeaderTextTarget) return;
+        const inputEl = document.getElementById("sideTextModalInput");
+        if (inputEl) inputEl.value = "";
+        saveSideTextModal();
+      }
     </script>
   </body>
 </html>
