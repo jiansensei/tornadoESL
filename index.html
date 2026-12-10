@@ -3245,6 +3245,18 @@
                   </label>
                 </div>
 
+                <div class="tb-field" id="tbNonQuestionTextWrap">
+                  <label for="tbTileDisplayTextInput"
+                    >Box Display Text (NOT A QUESTION)</label
+                  >
+                  <input
+                    type="text"
+                    id="tbTileDisplayTextInput"
+                    placeholder="Ex. RED, BLUE"
+                    oninput="updateSelectedTileField('displayText', this.value)"
+                  />
+                </div>
+
                 <div id="tbQuestionFieldsWrap" style="display: none">
                   <div class="tb-field">
                     <label for="tbTileQuestionInput">Question</label>
@@ -3585,10 +3597,9 @@
             label: "",
             imgSrc: "",
           };
-          const sideText = (sidePic.label || "").trim();
           html += `
       <div class="picture-header-box" title="Side #${r + 1}">
-        <div class="picture-placeholder-text">${escapeAttr(sideText || `Side #${r + 1}`)}</div>
+        ${renderPictureBoxContent(sidePic)}
       </div>`;
 
           for (let c = 0; c < cols; c++) {
@@ -3598,6 +3609,7 @@
               type: "points",
               points: 20,
               hasQuestion: false,
+              displayText: "",
               question: "",
               answer: "",
               imgSrc: "",
@@ -3638,9 +3650,12 @@
               const hasQText = Boolean(
                 tile.hasQuestion && (tile.question || "").trim(),
               );
+              const nonQText = !tile.hasQuestion
+                ? (tile.displayText || "").trim()
+                : "";
               const qBadge = hasQText
-                ? `<span class="tile-sub-meta">❓</span>`
-                : `<span class="tile-sub-meta no-q">❓</span>`;
+                ? `<span class="tile-sub-meta">❓ Question</span>`
+                : `<span class="tile-sub-meta no-q">⚡ Direct</span>`;
               html += `
           <button
             type="button"
@@ -3651,7 +3666,7 @@
             ${
               picSrc
                 ? `<img class="tile-pic-thumb" src="${escapeAttr(picSrc)}" alt="Picture Box #${idx + 1}" onerror="this.style.display='none'" />`
-                : `<span class="q-mark-symbol">?</span>`
+                : `<span class="q-mark-symbol">${nonQText ? escapeAttr(nonQText) : "?"}</span>`
             }
             ${qBadge}
           </button>`;
@@ -3659,9 +3674,12 @@
               const hasQText = Boolean(
                 tile.hasQuestion && (tile.question || "").trim(),
               );
+              const nonQText = !tile.hasQuestion
+                ? (tile.displayText || "").trim()
+                : "";
               const qBadge = hasQText
-                ? `<span class="tile-sub-meta">❓</span>`
-                : `<span class="tile-sub-meta no-q">❓</span>`;
+                ? `<span class="tile-sub-meta">❓ Question</span>`
+                : `<span class="tile-sub-meta no-q">⚡ Direct</span>`;
               html += `
           <button
             type="button"
@@ -3669,7 +3687,7 @@
             ${isDisabled ? "disabled" : ""}
             onclick="handleBoardTileClick(${idx})"
           >
-            <span class="q-mark-symbol">?</span>
+            <span class="q-mark-symbol">${nonQText ? escapeAttr(nonQText) : "?"}</span>
             ${qBadge}
           </button>`;
             }
@@ -4126,15 +4144,26 @@
             imgSrc: "",
           };
           const sideDisplayText = (sidePic.label || "").trim();
+          const isSideSel =
+            selectedEditorTarget.kind === "side" &&
+            selectedEditorTarget.index === r;
           html += `
       <button
         type="button"
-        class="tb-editor-pic"
-        onclick="openHeaderTextModal('side', ${r})"
-        title="Click para maglagay ng text sa Side #${r + 1}"
+        class="tb-editor-pic ${isSideSel ? "selected" : ""}"
+        onclick="openHeaderTextModal('side', ${r}); selectEditorTarget('side', ${r});"
+        ondragover="handleBoardPicDragOver(event)"
+        ondragleave="handleBoardPicDragLeave(event)"
+        ondrop="handleBoardPicDrop(event, 'side', ${r})"
+        title="Click para mag-input ng text o i-drag & drop ang larawan"
       >
-        <span>${sideDisplayText ? escapeAttr(sideDisplayText) : `Side #${r + 1}`}</span>
-        <span style="font-size:0.62rem;color:#64748b;">${sideDisplayText ? "✏️ Edit Text" : "+ Add Text"}</span>
+        ${
+          sideDisplayText
+            ? `<span>${escapeAttr(sideDisplayText)}</span><span style="font-size:0.62rem;color:#64748b;">✏️ Side Text</span>`
+            : sidePic.imgSrc
+              ? `<img src="${escapeAttr(sidePic.imgSrc)}" alt="" onerror="this.style.display='none'" /><span style="font-size:0.65rem;color:#334155;">Image Set</span>`
+              : `<span>🖼️ Side #${r + 1}</span><span style="font-size:0.62rem;color:#64748b;">+ Text / Pic</span>`
+        }
       </button>`;
 
           for (let c = 0; c < cols; c++) {
@@ -4147,6 +4176,9 @@
             const hasQ = Boolean(
               tile.hasQuestion && (tile.question || "").trim(),
             );
+            const customBoxText = !tile.hasQuestion
+              ? (tile.displayText || "").trim()
+              : "";
             const hasPic = Boolean((tile.imgSrc || "").trim());
             const isMissingReqPic = withPictureBox && !hasPic;
             html += `
@@ -4161,10 +4193,10 @@
           ${
             withPictureBox && hasPic
               ? `<img src="${escapeAttr(tile.imgSrc)}" alt="" onerror="this.style.display='none'" />`
-              : `<span>? #${idx + 1} ${meta.icon}</span>`
+              : `<span>${customBoxText ? escapeAttr(customBoxText) : `? #${idx + 1} ${meta.icon}`}</span>`
           }
           <span>${withPictureBox ? (hasPic ? "🖼️ Picture Set" : "⚠️ Needs Pic") : meta.label}</span>
-          <span style="font-size:0.64rem;color:${hasQ ? "#86efac" : "#93c5fd"};">${hasQ ? "❓" : "❓"}</span>
+          <span style="font-size:0.64rem;color:${hasQ ? "#86efac" : "#93c5fd"};">${hasQ ? "❓ May Tanong" : customBoxText ? "📝 Custom Text" : "⚡ Direct"}</span>
         </button>`;
           }
         }
@@ -4191,7 +4223,7 @@
           if (!tile) return;
 
           document.getElementById("tbInspectorTitle").innerText =
-            `Box #${selectedEditorTarget.index + 1} Edit`;
+            `? Box #${selectedEditorTarget.index + 1} Settings`;
 
           const tilePicWrap = document.getElementById("tbTilePictureFieldWrap");
           if (tilePicWrap) {
@@ -4211,7 +4243,7 @@
             } else {
               tilePrevImg.style.display = "none";
               tileHintEl.innerText =
-                "Required: I-drag & drop o pumili ng larawan";
+                "Opsyonal: I-drag & drop o pumili ng larawan";
             }
           }
 
@@ -4227,6 +4259,18 @@
           document.getElementById("tbQuestionFieldsWrap").style.display = hasQ
             ? "block"
             : "none";
+
+          const nonQWrap = document.getElementById("tbNonQuestionTextWrap");
+          if (nonQWrap) {
+            nonQWrap.style.display = hasQ ? "none" : "block";
+          }
+          const displayTextInput = document.getElementById(
+            "tbTileDisplayTextInput",
+          );
+          if (displayTextInput) {
+            displayTextInput.value = tile.displayText || "";
+          }
+
           document.getElementById("tbTileQuestionInput").value =
             tile.question || "";
           document.getElementById("tbTileAnswerInput").value =
@@ -4278,6 +4322,10 @@
           document.getElementById("tbQuestionFieldsWrap").style.display = value
             ? "block"
             : "none";
+          const nonQWrap = document.getElementById("tbNonQuestionTextWrap");
+          if (nonQWrap) {
+            nonQWrap.style.display = value ? "none" : "block";
+          }
         }
         if (field === "imgSrc") {
           const prevImg = document.getElementById("tbTilePicPreviewImg");
@@ -4289,7 +4337,7 @@
               hintEl.innerText = "Palitan sa pamamagitan ng drag & drop o file";
             } else {
               prevImg.style.display = "none";
-              hintEl.innerText = "Required: I-drag & drop o pumili ng larawan";
+              hintEl.innerText = "Opsyonal: I-drag & drop o pumili ng larawan";
             }
           }
         }
@@ -4619,13 +4667,6 @@
         };
         closeSideTextModal();
         renderBoardSetupEditor();
-      }
-
-      function clearSideTextModal() {
-        if (!activeHeaderTextTarget) return;
-        const inputEl = document.getElementById("sideTextModalInput");
-        if (inputEl) inputEl.value = "";
-        saveSideTextModal();
       }
     </script>
   </body>
