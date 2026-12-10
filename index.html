@@ -3919,18 +3919,22 @@
       function resetBoardReveals(silent = false) {
         if (
           !silent &&
-          !confirm("Reset and shuffle all questions boxes from the board?")
+          !confirm("Gawing available ulit ang lahat ng boxes sa board?")
         ) {
           return;
         }
-        tornadoBoard.tiles = shuffleBoardTilesList(tornadoBoard.tiles);
+        if (Array.isArray(tornadoBoard.tiles)) {
+          tornadoBoard.tiles = tornadoBoard.tiles.map((tile, idx) => ({
+            ...tile,
+            index: idx,
+            revealed: false,
+            burned: false,
+          }));
+        }
         saveTornadoBoardStorage();
         renderTornadoBoard();
         if (!silent) {
-          showEffectToast(
-            "🔀 The board has been reset. All question box are now randomized.",
-            "points",
-          );
+          showEffectToast("✅ The board has been reset", "points");
         }
       }
 
