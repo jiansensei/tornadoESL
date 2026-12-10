@@ -3654,8 +3654,8 @@
                 ? (tile.displayText || "").trim()
                 : "";
               const qBadge = hasQText
-                ? `<span class="tile-sub-meta">❓ Question</span>`
-                : `<span class="tile-sub-meta no-q">⚡ Direct</span>`;
+                ? `<span class="tile-sub-meta">❓</span>`
+                : `<span class="tile-sub-meta no-q">❓</span>`;
               html += `
           <button
             type="button"
@@ -3678,8 +3678,8 @@
                 ? (tile.displayText || "").trim()
                 : "";
               const qBadge = hasQText
-                ? `<span class="tile-sub-meta">❓ Question</span>`
-                : `<span class="tile-sub-meta no-q">⚡ Direct</span>`;
+                ? `<span class="tile-sub-meta">❓</span>`
+                : `<span class="tile-sub-meta no-q">❓</span>`;
               html += `
           <button
             type="button"
@@ -4196,7 +4196,7 @@
               : `<span>${customBoxText ? escapeAttr(customBoxText) : `? #${idx + 1} ${meta.icon}`}</span>`
           }
           <span>${withPictureBox ? (hasPic ? "🖼️ Picture Set" : "⚠️ Needs Pic") : meta.label}</span>
-          <span style="font-size:0.64rem;color:${hasQ ? "#86efac" : "#93c5fd"};">${hasQ ? "❓ May Tanong" : customBoxText ? "📝 Custom Text" : "⚡ Direct"}</span>
+          <span style="font-size:0.64rem;color:${hasQ ? "#86efac" : "#93c5fd"};">${hasQ ? "❓ Questions" : customBoxText ? "📝 Custom Text" : "⚡ Free"}</span>
         </button>`;
           }
         }
