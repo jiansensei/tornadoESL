@@ -45,20 +45,49 @@
         min-height: 100vh;
         padding: 24px;
         color: var(--ink);
+        image-rendering: pixelated;
         background:
+          /* Pixel Sun */
           radial-gradient(
-            900px 420px at 50% 105%,
-            rgba(254, 240, 138, 0.55),
-            rgba(253, 186, 116, 0.25) 45%,
-            transparent 75%
+            circle at 86% 14%,
+            #fef08a 0 34px,
+            #facc15 34px 50px,
+            rgba(250, 204, 21, 0.25) 50px 64px,
+            transparent 65px
           ),
+          /* Pixel Palm Tree Right */ linear-gradient(#15803d, #15803d)
+            calc(100% - 74px) calc(100% - 92px) / 44px 10px no-repeat,
+          linear-gradient(#22c55e, #22c55e) calc(100% - 84px)
+            calc(100% - 82px) / 64px 10px no-repeat,
+          linear-gradient(#16a34a, #16a34a) calc(100% - 94px)
+            calc(100% - 72px) / 84px 10px no-repeat,
+          linear-gradient(#92400e, #92400e) calc(100% - 58px)
+            calc(100% - 62px) / 14px 28px no-repeat,
+          /* Pixel Palm Tree Left */ linear-gradient(#15803d, #15803d) 64px
+            calc(100% - 86px) / 40px 10px no-repeat,
+          linear-gradient(#22c55e, #22c55e) 54px calc(100% - 76px) / 60px 10px
+            no-repeat,
+          linear-gradient(#92400e, #92400e) 78px calc(100% - 66px) / 12px 32px
+            no-repeat,
+          /* Pixel Ocean Waves */
+          repeating-linear-gradient(
+              to bottom,
+              #0369a1 0px 8px,
+              #0284c7 8px 16px,
+              #0ea5e9 16px 24px,
+              #38bdf8 24px 30px
+            )
+            0 84% / 100% 16% no-repeat,
+          /* Stepped Pixel Sky */
           linear-gradient(
-            180deg,
-            #60a5fa 0%,
-            #93c5fd 38%,
-            #bae6fd 68%,
-            #fef3c7 100%
-          );
+              180deg,
+              #2563eb 0% 16%,
+              #3b82f6 16% 32%,
+              #38bdf8 32% 52%,
+              #7dd3fc 52% 70%,
+              #bae6fd 70% 84%,
+              #0284c7 84% 100%
+            );
         background-attachment: fixed;
         position: relative;
         overflow-x: hidden;
@@ -72,99 +101,160 @@
         overflow: hidden;
       }
 
+      /* Pixelated Rainbow Arc */
       .sky-rainbow-layer::before {
         content: "";
         position: fixed;
         left: 50%;
-        bottom: -240px;
-        width: 1180px;
-        height: 620px;
+        bottom: -220px;
+        width: 1120px;
+        height: 580px;
         transform: translateX(-50%);
-        border-radius: 620px 620px 0 0;
+        border-radius: 580px 580px 0 0;
+        image-rendering: pixelated;
         background: radial-gradient(
           ellipse at 50% 100%,
           transparent 56%,
-          rgba(167, 139, 250, 0.22) 60%,
-          rgba(96, 165, 250, 0.24) 65%,
-          rgba(52, 211, 153, 0.22) 70%,
-          rgba(250, 204, 21, 0.26) 75%,
-          rgba(251, 146, 60, 0.24) 80%,
-          rgba(248, 113, 113, 0.22) 85%,
-          transparent 90%
+          rgba(167, 139, 250, 0.35) 56% 61%,
+          rgba(96, 165, 250, 0.35) 61% 66%,
+          rgba(52, 211, 153, 0.35) 66% 71%,
+          rgba(250, 204, 21, 0.38) 71% 76%,
+          rgba(251, 146, 60, 0.35) 76% 81%,
+          rgba(248, 113, 113, 0.35) 81% 86%,
+          transparent 86%
         );
-        filter: blur(10px);
-        opacity: 0.78;
-        animation: rainbowBreathe 9s ease-in-out infinite alternate;
+        opacity: 0.72;
+        animation: rainbowBreathe 8s steps(4) infinite alternate;
       }
 
+      /* Pixelated Pirate Ships Sailing Across the Ocean */
+      .sky-rainbow-layer::after {
+        content: "";
+        position: fixed;
+        left: 0;
+        bottom: 62px;
+        width: 132px;
+        height: 84px;
+        image-rendering: pixelated;
+        background:
+          /* Jolly Roger Flag (Skull dot) */
+          linear-gradient(#ffffff, #ffffff) 56px 6px / 6px 6px no-repeat,
+          linear-gradient(#0f172a, #0f172a) 50px 2px / 20px 14px no-repeat,
+          /* Main Sail */ linear-gradient(#f8fafc, #f8fafc) 38px 20px / 34px
+            12px no-repeat,
+          linear-gradient(#e2e8f0, #e2e8f0) 34px 32px / 42px 14px no-repeat,
+          /* Front Sail */ linear-gradient(#f8fafc, #f8fafc) 82px 28px / 22px
+            16px no-repeat,
+          /* Masts */ linear-gradient(#451a03, #451a03) 54px 14px / 6px 42px
+            no-repeat,
+          linear-gradient(#451a03, #451a03) 88px 24px / 5px 32px no-repeat,
+          /* Hull + Gold Trim + Portholes */ linear-gradient(#facc15, #facc15)
+            22px 58px / 88px 4px no-repeat,
+          linear-gradient(#78350f, #78350f) 14px 54px / 104px 12px no-repeat,
+          linear-gradient(#451a03, #451a03) 22px 66px / 88px 10px no-repeat,
+          linear-gradient(#38bdf8, #38bdf8) 10px 76px / 112px 6px no-repeat;
+        filter: drop-shadow(980px 6px 0 rgba(15, 23, 42, 0.92));
+        animation: pirateShipSail 28s steps(48) infinite;
+      }
+
+      @keyframes pirateShipSail {
+        0% {
+          transform: translateX(-160px) translateY(0px);
+        }
+        25% {
+          transform: translateX(30vw) translateY(-4px);
+        }
+        50% {
+          transform: translateX(65vw) translateY(0px);
+        }
+        75% {
+          transform: translateX(95vw) translateY(-4px);
+        }
+        100% {
+          transform: translateX(calc(100vw + 160px)) translateY(0px);
+        }
+      }
+
+      /* Blocky Pixel Clouds */
       body::before {
         content: "";
         position: fixed;
         inset: 0;
+        image-rendering: pixelated;
         background-image:
-          radial-gradient(
-            ellipse 170px 58px at 14% 22%,
-            rgba(255, 255, 255, 0.82) 0%,
-            rgba(255, 255, 255, 0.45) 55%,
-            transparent 74%
-          ),
-          radial-gradient(
-            ellipse 210px 68px at 46% 15%,
-            rgba(255, 255, 255, 0.78) 0%,
-            rgba(255, 255, 255, 0.4) 55%,
-            transparent 75%
-          ),
-          radial-gradient(
-            ellipse 185px 62px at 78% 26%,
-            rgba(255, 255, 255, 0.84) 0%,
-            rgba(255, 255, 255, 0.45) 55%,
-            transparent 74%
-          ),
-          radial-gradient(
-            ellipse 150px 50px at 92% 44%,
-            rgba(255, 255, 255, 0.65) 0%,
-            transparent 72%
-          );
-        background-size: 100% 100%;
-        animation: cloudsDrift 42s linear infinite;
+          linear-gradient(#ffffff, #ffffff), linear-gradient(#e0f2fe, #e0f2fe),
+          linear-gradient(#ffffff, #ffffff), linear-gradient(#e0f2fe, #e0f2fe),
+          linear-gradient(#ffffff, #ffffff), linear-gradient(#e0f2fe, #e0f2fe);
+        background-size:
+          110px 26px,
+          140px 18px,
+          130px 28px,
+          164px 18px,
+          96px 24px,
+          124px 16px;
+        background-position:
+          12% 14%,
+          calc(12% - 10px) calc(14% + 18px),
+          48% 10%,
+          calc(48% - 12px) calc(10% + 20px),
+          74% 22%,
+          calc(74% - 10px) calc(22% + 16px);
+        background-repeat: no-repeat;
+        animation: cloudsDrift 36s steps(24) infinite;
         pointer-events: none;
         z-index: 0;
       }
 
+      /* Pixelated Island Shore (Grass + Sand Strip at Bottom) */
       body::after {
         content: "";
         position: fixed;
-        inset: 0;
-        background: linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.14) 0%,
-          transparent 35%,
-          rgba(255, 251, 235, 0.25) 100%
-        );
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 46px;
+        image-rendering: pixelated;
+        background:
+          repeating-linear-gradient(
+              90deg,
+              #15803d 0px 16px,
+              #22c55e 16px 32px,
+              #16a34a 32px 48px
+            )
+            0 0 / 100% 12px no-repeat,
+          repeating-linear-gradient(
+              90deg,
+              #fde047 0px 14px,
+              #facc15 14px 28px,
+              #eab308 28px 42px
+            )
+            0 12px / 100% 34px no-repeat;
+        border-top: 4px solid #14532d;
+        box-shadow: 0 -6px 0 rgba(56, 189, 248, 0.65);
         pointer-events: none;
         z-index: 0;
       }
 
       @keyframes cloudsDrift {
         0% {
-          transform: translateX(-8%);
+          transform: translateX(-6%);
         }
         50% {
-          transform: translateX(8%);
+          transform: translateX(6%);
         }
         100% {
-          transform: translateX(-8%);
+          transform: translateX(-6%);
         }
       }
 
       @keyframes rainbowBreathe {
         0% {
-          opacity: 0.62;
+          opacity: 0.58;
           transform: translateX(-50%) scale(0.98);
         }
         100% {
-          opacity: 0.88;
-          transform: translateX(-50%) scale(1.03);
+          opacity: 0.82;
+          transform: translateX(-50%) scale(1.02);
         }
       }
 
@@ -177,9 +267,11 @@
         background: var(--surface);
         backdrop-filter: blur(14px);
         padding: 14px 18px;
-        border-radius: 18px;
-        box-shadow: var(--shadow-lg);
-        border: 1px solid rgba(186, 230, 253, 0.55);
+        border-radius: 14px;
+        box-shadow:
+          0 6px 0 #1e293b,
+          var(--shadow-lg);
+        border: 3px solid #1e293b;
         align-items: center;
         flex-wrap: wrap;
         justify-content: center;
@@ -219,8 +311,8 @@
       }
       .controls button {
         padding: 10px 16px;
-        border: none;
-        border-radius: 12px;
+        border: 2px solid #0f172a;
+        border-radius: 10px;
         background: linear-gradient(135deg, #6366f1, #3b82f6);
         color: white;
         cursor: pointer;
@@ -229,7 +321,7 @@
         transition:
           transform 0.15s,
           filter 0.2s;
-        box-shadow: 0 6px 14px -4px rgba(59, 130, 246, 0.55);
+        box-shadow: 0 4px 0 #0f172a;
       }
       .controls button:hover:not(:disabled) {
         transform: translateY(-1px);
@@ -287,7 +379,6 @@
         background: linear-gradient(135deg, #dc2626, #991b1b) !important;
         color: #fff !important;
         font-size: 0.95rem;
-        box-shadow: 0 6px 14px -4px rgba(220, 38, 38, 0.55) !important;
       }
       .btn-reset {
         background: linear-gradient(135deg, #64748b, #475569) !important;
@@ -303,10 +394,11 @@
           rgba(23, 37, 84, 0.9)
         );
         backdrop-filter: blur(14px);
-        border: 2px solid rgba(56, 189, 248, 0.45);
-        border-radius: 22px;
+        border: 3px solid #38bdf8;
+        border-radius: 18px;
         padding: 16px 20px 20px;
         box-shadow:
+          0 8px 0 #020617,
           0 22px 50px -18px rgba(2, 6, 23, 0.85),
           0 0 28px rgba(56, 189, 248, 0.14);
         color: #f8fafc;
@@ -404,8 +496,9 @@
         text-align: center;
         padding: 10px 18px;
         border-radius: 12px;
+        border: 3px solid #0f172a;
         margin-bottom: 12px;
-        box-shadow: 0 6px 18px rgba(233, 255, 50, 0.25);
+        box-shadow: 0 5px 0 #0f172a;
         letter-spacing: 0.02em;
       }
 
@@ -427,7 +520,7 @@
       .picture-header-box {
         min-height: 84px;
         border-radius: 12px;
-        border: 2px solid #0f172a;
+        border: 3px solid #0f172a;
         background: #ffffff;
         color: #334155;
         display: flex;
@@ -436,7 +529,7 @@
         justify-content: center;
         padding: 6px;
         text-align: center;
-        box-shadow: 0 6px 14px rgba(2, 6, 23, 0.35);
+        box-shadow: 0 5px 0 #020617;
         overflow: hidden;
       }
 
@@ -463,11 +556,24 @@
         word-break: break-word;
       }
 
+      /* ============ PIXELATED QUESTION & REWARD TILES ============ */
       .tornado-tile {
         min-height: 84px;
-        border-radius: 12px;
-        border: 2px solid #0f172a;
-        background: linear-gradient(145deg, #ffffff, #f1f5f9);
+        border-radius: 6px;
+        border: 3px solid #0f172a;
+        image-rendering: pixelated;
+        background:
+          linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.92) 0 8px,
+            transparent 8px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            #fef9c3 0px 8px,
+            #fef08a 8px 16px,
+            #fde047 16px 24px
+          );
         color: #0f172a;
         font-family: "Fredoka", sans-serif;
         cursor: pointer;
@@ -478,7 +584,10 @@
         justify-content: center;
         gap: 3px;
         padding: 6px;
-        box-shadow: 0 8px 16px -8px rgba(2, 6, 23, 0.75);
+        box-shadow:
+          inset -3px -3px 0 #ca8a04,
+          inset 3px 3px 0 #ffffff,
+          0 5px 0 #020617;
         transition:
           transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
           box-shadow 0.2s,
@@ -486,20 +595,60 @@
           opacity 0.25s;
       }
 
+      /* Pixel Rivet Dots on Tile Corners */
+      .tornado-tile::before {
+        content: "";
+        position: absolute;
+        inset: 5px;
+        pointer-events: none;
+        background:
+          linear-gradient(#78350f, #78350f) top left / 4px 4px no-repeat,
+          linear-gradient(#78350f, #78350f) top right / 4px 4px no-repeat,
+          linear-gradient(#78350f, #78350f) bottom left / 4px 4px no-repeat,
+          linear-gradient(#78350f, #78350f) bottom right / 4px 4px no-repeat;
+        opacity: 0.75;
+      }
+
       .tornado-tile .tile-pic-thumb {
         max-width: 100%;
-        max-height: 82px;
+        max-height: 62px;
         width: auto;
         height: auto;
         object-fit: contain;
-        border-radius: 8px;
+        border-radius: 4px;
+        border: 2px solid #0f172a;
+      }
+
+      .tornado-tile .tile-pic-caption {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 0.64rem;
+        font-weight: 800;
+        color: #0f172a;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1.5px solid #0f172a;
+        border-radius: 4px;
+        padding: 1px 5px;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
       }
 
       #mingleModal.has-active-turn .tornado-tile:not(:disabled):hover {
-        transform: translateY(-3px) scale(1.03);
-        border-color: #f59e0b;
-        background: linear-gradient(145deg, #fffbeb, #fef3c7);
-        box-shadow: 0 12px 24px -6px rgba(251, 191, 36, 0.65);
+        transform: translateY(-4px) scale(1.04);
+        border-color: #fbbf24;
+        background: repeating-linear-gradient(
+          90deg,
+          #fffbeb 0px 8px,
+          #fde68a 8px 16px,
+          #facc15 16px 24px
+        );
+        box-shadow:
+          inset -3px -3px 0 #b45309,
+          inset 3px 3px 0 #ffffff,
+          0 6px 0 #78350f,
+          0 12px 24px -6px rgba(251, 191, 36, 0.75);
       }
 
       .tornado-tile.tile-turn-locked,
@@ -510,9 +659,10 @@
       }
 
       .tornado-tile .q-mark-symbol {
-        font-size: 1.75rem;
-        font-weight: 700;
-        color: #334155;
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: #78350f;
+        text-shadow: 2px 2px 0 #ffffff;
         line-height: 1;
       }
 
@@ -521,7 +671,8 @@
         font-size: 0.64rem;
         font-weight: 800;
         padding: 2px 7px;
-        border-radius: 999px;
+        border-radius: 4px;
+        border: 1.5px solid #0f172a;
         background: #e0f2fe;
         color: #0369a1;
       }
@@ -533,8 +684,8 @@
 
       .tornado-tile.revealed {
         position: relative;
-        opacity: 0.72;
-        filter: saturate(0.8);
+        opacity: 0.78;
+        filter: saturate(0.88);
         cursor: not-allowed;
         color: #ffffff;
         animation: tileFlipReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -551,51 +702,70 @@
       .tornado-tile.revealed::after {
         content: "✕";
         position: absolute;
-        top: 6px;
-        right: 6px;
-        width: 24px;
-        height: 24px;
-        border-radius: 999px;
+        inset: 0;
+        margin: auto;
+        width: 38px;
+        height: 38px;
+        border-radius: 6px;
         background: #dc2626;
         color: #ffffff;
         border: 2px solid #fecaca;
-        font-size: 0.9rem;
+        font-size: 1.4rem;
         font-weight: 900;
         line-height: 1;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 10px rgba(220, 38, 38, 0.45);
+        box-shadow: 0 4px 0 #7f1d1d;
         pointer-events: none;
-        inset: 0;
-        margin: auto;
-        width: 38px;
-        height: 38px;
-        font-size: 1.4rem;
       }
 
       .tornado-tile.revealed.type-points {
-        background: linear-gradient(135deg, #059669, #10b981);
+        background: repeating-linear-gradient(
+          90deg,
+          #059669 0px 10px,
+          #10b981 10px 20px
+        );
         border-color: #6ee7b7;
       }
       .tornado-tile.revealed.type-tornado {
-        background: linear-gradient(135deg, #475569, #1e293b);
+        background: repeating-linear-gradient(
+          90deg,
+          #334155 0px 10px,
+          #1e293b 10px 20px
+        );
         border-color: #cbd5e1;
       }
       .tornado-tile.revealed.type-thunderbolt {
-        background: linear-gradient(135deg, #d97706, #f59e0b);
+        background: repeating-linear-gradient(
+          90deg,
+          #d97706 0px 10px,
+          #f59e0b 10px 20px
+        );
         border-color: #fde047;
       }
       .tornado-tile.revealed.type-double {
-        background: linear-gradient(135deg, #2563eb, #06b6d4);
+        background: repeating-linear-gradient(
+          90deg,
+          #2563eb 0px 10px,
+          #06b6d4 10px 20px
+        );
         border-color: #93c5fd;
       }
       .tornado-tile.revealed.type-triple {
-        background: linear-gradient(135deg, #dc2626, #ea580c);
+        background: repeating-linear-gradient(
+          90deg,
+          #dc2626 0px 10px,
+          #ea580c 10px 20px
+        );
         border-color: #fca5a5;
       }
       .tornado-tile.revealed.type-shield {
-        background: linear-gradient(135deg, #0284c7, #4f46e5);
+        background: repeating-linear-gradient(
+          90deg,
+          #0284c7 0px 10px,
+          #4f46e5 10px 20px
+        );
         border-color: #7dd3fc;
       }
 
@@ -603,7 +773,11 @@
         opacity: 0.78 !important;
         filter: none !important;
         cursor: not-allowed;
-        background: linear-gradient(135deg, #450a0a, #1f2937);
+        background: repeating-linear-gradient(
+          90deg,
+          #450a0a 0px 10px,
+          #1f2937 10px 20px
+        );
         border-color: #ef4444;
         color: #fca5a5;
       }
@@ -653,13 +827,11 @@
         transform: translateY(-2px) scale(1.03);
         z-index: 5;
       }
-      /* Sa umpisa (wala pang napindot na top/side pic): naka-gray out lahat ng tiles */
       .tornado-grid:not(.has-line-highlight) .tornado-tile {
         opacity: 0.28 !important;
         filter: grayscale(0.85) brightness(0.75) !important;
       }
 
-      /* Glow ng top at side headers sa umpisa (kapag wala pang napipindot) */
       .tornado-grid:not(.has-line-highlight)
         .picture-header-box.header-clickable {
         border-color: #38bdf8;
@@ -683,7 +855,6 @@
         }
       }
 
-      /* Kapag napindot na ang top/side pic */
       .picture-header-box.header-selected {
         border-color: #38bdf8 !important;
         box-shadow:
@@ -692,27 +863,23 @@
         animation: none !important;
       }
 
-      /* Grayout ang ibang top headers kapag may napiling top pic */
       .tornado-grid.has-top-selected .top-header-box:not(.header-selected) {
         opacity: 0.28 !important;
         filter: grayscale(0.85) brightness(0.75) !important;
         animation: none !important;
       }
 
-      /* Grayout ang ibang side headers kapag may napiling side pic */
       .tornado-grid.has-side-selected .side-header-box:not(.header-selected) {
         opacity: 0.28 !important;
         filter: grayscale(0.85) brightness(0.75) !important;
         animation: none !important;
       }
 
-      /* Kapag isa pa lang ang napili (top lang OR side lang), grayout pa rin ang lahat ng tiles */
       .tornado-grid:not(.has-intersection) .tornado-tile {
         opacity: 0.28 !important;
         filter: grayscale(0.85) brightness(0.75) !important;
       }
 
-      /* Mag-disappear sa grid ang napiling question box (reveals/burned) pero intact ang layout */
       .tornado-tile.tile-disappeared {
         visibility: hidden !important;
         pointer-events: none !important;
@@ -778,8 +945,10 @@
         font-weight: 700;
         color: #ffffff;
         background: linear-gradient(135deg, #0f172a, #1e293b);
-        border: 2px solid #38bdf8;
-        box-shadow: 0 20px 45px rgba(2, 6, 23, 0.75);
+        border: 3px solid #38bdf8;
+        box-shadow:
+          0 6px 0 #020617,
+          0 20px 45px rgba(2, 6, 23, 0.75);
         opacity: 0;
         pointer-events: none;
         transition:
@@ -813,6 +982,7 @@
         border-color: #6ee7b7;
       }
 
+      /* ============ SPECIAL EFFECTS: TORNADOES, THUNDER FLASH, FIREWORKS ============ */
       .storm-fx-overlay {
         display: none;
         position: fixed;
@@ -822,6 +992,7 @@
         align-items: center;
         justify-content: center;
         flex-direction: column;
+        overflow: hidden;
         background: radial-gradient(
           circle,
           rgba(15, 23, 42, 0.55),
@@ -832,11 +1003,15 @@
         display: flex;
       }
       .storm-fx-icon {
+        position: relative;
+        z-index: 3;
         font-size: 6.5rem;
         line-height: 1;
         filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.5));
       }
       .storm-fx-title {
+        position: relative;
+        z-index: 3;
         font-family: "Fredoka", sans-serif;
         font-size: 2.8rem;
         color: #ffffff;
@@ -845,17 +1020,117 @@
         text-align: center;
       }
       .storm-fx-sub {
+        position: relative;
+        z-index: 3;
         font-size: 1.15rem;
         font-weight: 800;
         color: #fde047;
         margin-top: 6px;
         text-align: center;
       }
+
+      /* 🌪️ Floating Multiple Tornadoes Layer */
+      .fx-floating-tornado {
+        position: fixed;
+        z-index: 9201;
+        pointer-events: none;
+        user-select: none;
+        animation: miniTornadoSwirl linear forwards;
+        filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.65));
+      }
+      @keyframes miniTornadoSwirl {
+        0% {
+          transform: translateY(40px) translateX(0px) rotate(0deg) scale(0.4);
+          opacity: 0;
+        }
+        20% {
+          opacity: 1;
+        }
+        50% {
+          transform: translateY(-90px) translateX(32px) rotate(540deg)
+            scale(1.15);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-230px) translateX(-28px) rotate(1080deg)
+            scale(0.85);
+          opacity: 0;
+        }
+      }
+
+      /* ⚡ Dramatic Thunder Strobe Flash Overlay */
+      .storm-fx-overlay.fx-thunderbolt {
+        animation: thunderFlashStrobe 0.85s ease-out;
+      }
+      .storm-fx-overlay.fx-thunderbolt::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+          circle at 50% 35%,
+          rgba(255, 255, 255, 0.92),
+          rgba(254, 240, 138, 0.65) 35%,
+          rgba(56, 189, 248, 0.3) 65%,
+          transparent 85%
+        );
+        animation: thunderSkyPulse 0.85s steps(2, end) forwards;
+        pointer-events: none;
+      }
+      @keyframes thunderFlashStrobe {
+        0%,
+        18%,
+        36%,
+        58% {
+          background: rgba(254, 249, 195, 0.78);
+        }
+        10%,
+        28%,
+        48%,
+        100% {
+          background: rgba(2, 6, 23, 0.42);
+        }
+      }
+      @keyframes thunderSkyPulse {
+        0%,
+        30%,
+        60% {
+          opacity: 1;
+        }
+        15%,
+        45%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      /* 🎆 Fireworks Spark Particles for Points / Double / Triple */
+      .fx-firework-spark {
+        position: fixed;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        z-index: 9202;
+        pointer-events: none;
+        animation: fireworkParticleBurst 1.05s cubic-bezier(0.16, 1, 0.3, 1)
+          forwards;
+      }
+      @keyframes fireworkParticleBurst {
+        0% {
+          transform: translate(0, 0) scale(1.2);
+          opacity: 1;
+        }
+        75% {
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--dx), var(--dy)) scale(0.2);
+          opacity: 0;
+        }
+      }
+
+      /* Original Reward / Storm Icon Animations Restored */
       .storm-fx-overlay.fx-tornado .storm-fx-icon {
         animation: tornadoSpinBurst 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      .storm-fx-overlay.fx-thunderbolt {
-        animation: boltFlashBg 0.75s ease-out;
       }
       .storm-fx-overlay.fx-thunderbolt .storm-fx-icon {
         animation: boltShake 0.6s ease-in-out;
@@ -879,18 +1154,6 @@
         100% {
           transform: rotate(1080deg) scale(1);
           opacity: 1;
-        }
-      }
-      @keyframes boltFlashBg {
-        0%,
-        25%,
-        55% {
-          background: rgba(254, 240, 138, 0.35);
-        }
-        40%,
-        70%,
-        100% {
-          background: rgba(2, 6, 23, 0.35);
         }
       }
       @keyframes boltShake {
@@ -1136,10 +1399,11 @@
         min-width: 110px;
         padding: 8px 12px;
         border-radius: 12px;
+        border: 2px solid #0f172a;
         font-weight: 800;
         font-size: 0.9rem;
         color: white;
-        box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 4px 0 #0f172a;
       }
       .team-badge .crown-icon {
         display: none;
@@ -1167,7 +1431,7 @@
       .team-pts-btn {
         width: 34px;
         height: 34px;
-        border: none;
+        border: 2px solid #0f172a;
         border-radius: 10px;
         color: #ffffff;
         font-weight: 900;
@@ -1177,7 +1441,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 10px -3px rgba(15, 23, 42, 0.35);
+        box-shadow: 0 3px 0 #0f172a;
         transition:
           transform 0.15s,
           filter 0.2s;
@@ -1275,6 +1539,7 @@
         align-items: center;
         position: relative;
         z-index: 1;
+        padding-bottom: 42px;
       }
 
       #classroom-wrapper.layout-column {
@@ -1306,9 +1571,11 @@
         background: var(--surface);
         backdrop-filter: blur(10px);
         padding: 16px;
-        border-radius: 16px;
-        box-shadow: var(--shadow-md);
-        border: 3px solid rgba(255, 255, 255, 0.5);
+        border-radius: 14px;
+        box-shadow:
+          0 5px 0 #1e293b,
+          var(--shadow-md);
+        border: 3px solid #1e293b;
         transition: border-color 0.3s;
       }
 
@@ -1324,7 +1591,7 @@
       .slot {
         width: 60px;
         height: 60px;
-        border: 2px dashed #cbd5e1;
+        border: 2px dashed #94a3b8;
         border-radius: 10px;
         display: flex;
         align-items: center;
@@ -1334,7 +1601,7 @@
         width: 60px;
         height: 60px;
         background: linear-gradient(160deg, #ffffff, #f1f5f9);
-        border: 2px solid #cbd5e1;
+        border: 2px solid #1e293b;
         border-radius: 10px;
         display: flex;
         align-items: center;
@@ -1344,7 +1611,7 @@
         cursor: grab;
         position: relative;
         color: #334155;
-        box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
+        box-shadow: 0 3px 0 #94a3b8;
         font-family: "Fredoka", inherit;
         transition:
           transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
@@ -1421,14 +1688,14 @@
       .delete-btn {
         background: linear-gradient(135deg, #f87171, #dc2626);
         color: white;
-        border: none;
+        border: 2px solid #0f172a;
         width: 44px;
         height: 44px;
         cursor: pointer;
         border-radius: 12px;
         font-size: 22px;
         font-weight: 800;
-        box-shadow: 0 6px 14px -4px rgba(220, 38, 38, 0.5);
+        box-shadow: 0 4px 0 #0f172a;
       }
 
       #teacher-station {
@@ -1602,7 +1869,9 @@
         padding: 18px 20px;
         border-radius: 20px;
         text-align: center;
-        box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.5);
+        box-shadow:
+          0 6px 0 #020617,
+          0 20px 40px -12px rgba(0, 0, 0, 0.5);
         min-height: 150px;
         display: flex;
         flex-direction: column;
@@ -3329,6 +3598,13 @@
                     style="margin-top: 6px"
                     oninput="updateSelectedTileField('imgSrc', this.value)"
                   />
+                  <input
+                    type="text"
+                    id="tbTilePicCaptionInput"
+                    placeholder="Picture label / caption (optional)"
+                    style="margin-top: 6px"
+                    oninput="updateSelectedTileField('imgCaption', this.value)"
+                  />
                 </div>
 
                 <div class="tb-field">
@@ -3337,13 +3613,13 @@
                     id="tbTileTypeSelect"
                     onchange="updateSelectedTileField('type', this.value)"
                   >
-                    <option value="points">🎯 Points (+X)</option>
+                    <option value="points">⭐️ Points (+X)</option>
                     <option value="tornado">🌪️ Tornado (Reset to 0)</option>
                     <option value="thunderbolt">
                       ⚡ Thunderbolt (minus half points)
                     </option>
-                    <option value="double">✨ Double Points (× 2)</option>
-                    <option value="triple">🔥 Triple Points (× 3)</option>
+                    <option value="double">❎2️⃣ Double Points (× 2)</option>
+                    <option value="triple">❎3️⃣ Triple Points (× 3)</option>
                     <option value="shield">
                       🛡️ Shield (Blocks Tornado/Bolt)
                     </option>
@@ -3379,13 +3655,11 @@
                 </div>
 
                 <div class="tb-field" id="tbNonQuestionTextWrap">
-                  <label for="tbTileDisplayTextInput"
-                    >Box Display Text (NOT A QUESTION)</label
-                  >
+                  <label for="tbTileDisplayTextInput">Box Display Text</label>
                   <input
                     type="text"
                     id="tbTileDisplayTextInput"
-                    placeholder="Ex. RED, BLUE"
+                    placeholder="Ex. RED, BLUE, A1"
                     oninput="updateSelectedTileField('displayText', this.value)"
                   />
                 </div>
@@ -3570,9 +3844,11 @@
             type,
             points: type === "points" ? (i % 2 === 0 ? 20 : 30) : 20,
             hasQuestion,
+            displayText: "",
             question: hasQuestion ? qSample.question : "",
             answer: hasQuestion ? qSample.answer : "",
             imgSrc: "",
+            imgCaption: "",
             revealed: false,
             burned: false,
           });
@@ -3653,13 +3929,73 @@
         }, 3400);
       }
 
-      function triggerStormFxOverlay(icon, title, sub, fxClass) {
+      function spawnFloatingTornadoes(count = 16) {
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement("div");
+          el.className = "fx-floating-tornado";
+          el.innerText = "🌪️";
+          el.style.left = Math.random() * 92 + "vw";
+          el.style.top = 20 + Math.random() * 65 + "vh";
+          el.style.fontSize = 1.9 + Math.random() * 2.4 + "rem";
+          el.style.animationDuration = 1.3 + Math.random() * 1.1 + "s";
+          el.style.animationDelay = Math.random() * 0.35 + "s";
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 2800);
+        }
+      }
+
+      function spawnRewardFireworks(bursts = 4) {
+        const palette = [
+          "#fde047",
+          "#38bdf8",
+          "#34d399",
+          "#f472b6",
+          "#fb923c",
+          "#a78bfa",
+          "#ffffff",
+        ];
+        for (let b = 0; b < bursts; b++) {
+          const originX = 18 + Math.random() * 64;
+          const originY = 18 + Math.random() * 44;
+          const sparks = 24;
+          for (let s = 0; s < sparks; s++) {
+            const spark = document.createElement("div");
+            spark.className = "fx-firework-spark";
+            const angle = (Math.PI * 2 * s) / sparks + Math.random() * 0.25;
+            const dist = 65 + Math.random() * 115;
+            spark.style.left = originX + "vw";
+            spark.style.top = originY + "vh";
+            spark.style.background = palette[(b + s) % palette.length];
+            spark.style.boxShadow = `0 0 8px ${palette[(b + s) % palette.length]}`;
+            spark.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+            spark.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+            spark.style.animationDelay = b * 0.22 + "s";
+            document.body.appendChild(spark);
+            setTimeout(() => spark.remove(), 1800);
+          }
+        }
+      }
+
+      function triggerStormFxOverlay(
+        icon,
+        title,
+        sub,
+        fxClass,
+        extraEffect = "",
+      ) {
         const overlay = document.getElementById("stormFxOverlay");
         if (!overlay) return;
         overlay.className = `storm-fx-overlay ${fxClass || ""} open`;
         document.getElementById("stormFxIcon").innerText = icon;
         document.getElementById("stormFxTitle").innerText = title;
         document.getElementById("stormFxSub").innerText = sub;
+
+        if (extraEffect === "tornadoes") {
+          spawnFloatingTornadoes(18);
+        } else if (extraEffect === "fireworks") {
+          spawnRewardFireworks(4);
+        }
+
         if (stormFxTimerId) clearTimeout(stormFxTimerId);
         stormFxTimerId = setTimeout(() => {
           overlay.classList.remove("open");
@@ -3776,6 +4112,7 @@
               question: "",
               answer: "",
               imgSrc: "",
+              imgCaption: "",
               revealed: false,
               burned: false,
             };
@@ -3799,17 +4136,18 @@
               classes.push("line-dimmed");
             }
 
+            const hasQText = Boolean(
+              tile.hasQuestion && (tile.question || "").trim(),
+            );
+            const boxDisplayText = (tile.displayText || "").trim();
+            const picCaption = (tile.imgCaption || "").trim();
+            // const qBadge = hasQText
+            //   ? `<span class="tile-sub-meta"></span>`
+            //   : `<span class="tile-sub-meta no-q"></span>`;
+
             if (withPictureBox) {
               const picSrc = (tile.imgSrc || "").trim();
-              const hasQText = Boolean(
-                tile.hasQuestion && (tile.question || "").trim(),
-              );
-              const nonQText = !tile.hasQuestion
-                ? (tile.displayText || "").trim()
-                : "";
-              const qBadge = hasQText
-                ? `<span class="tile-sub-meta"></span>`
-                : `<span class="tile-sub-meta no-q"></span>`;
+              const labelText = boxDisplayText || picCaption;
               html += `
           <button
             type="button"
@@ -3819,21 +4157,13 @@
           >
             ${
               picSrc
-                ? `<img class="tile-pic-thumb" src="${escapeAttr(picSrc)}" alt="Picture Box #${idx + 1}" onerror="this.style.display='none'" />`
-                : `<span class="q-mark-symbol">${nonQText ? escapeAttr(nonQText) : "?"}</span>`
+                ? `<img class="tile-pic-thumb" src="${escapeAttr(picSrc)}" alt="${escapeAttr(labelText || `Picture Box #${idx + 1}`)}" onerror="this.style.display='none'" />`
+                : `<span class="q-mark-symbol">${boxDisplayText ? escapeAttr(boxDisplayText) : "?"}</span>`
             }
-            ${qBadge}
+            ${labelText ? `<span class="tile-pic-caption">${escapeAttr(labelText)}</span>` : ""}
+            
           </button>`;
             } else {
-              const hasQText = Boolean(
-                tile.hasQuestion && (tile.question || "").trim(),
-              );
-              const nonQText = !tile.hasQuestion
-                ? (tile.displayText || "").trim()
-                : "";
-              const qBadge = hasQText
-                ? `<span class="tile-sub-meta">❓</span>`
-                : `<span class="tile-sub-meta no-q">❓</span>`;
               html += `
           <button
             type="button"
@@ -3841,8 +4171,8 @@
             ${isDisabled ? "disabled" : ""}
             onclick="handleBoardTileClick(${idx})"
           >
-            <span class="q-mark-symbol">${nonQText ? escapeAttr(nonQText) : "?"}</span>
-            ${qBadge}
+            <span class="q-mark-symbol">${boxDisplayText ? escapeAttr(boxDisplayText) : "?"}</span>
+          
           </button>`;
             }
           }
@@ -3892,8 +4222,9 @@
         const tile = tornadoBoard.tiles[tileIdx];
         pendingTileAction = { tileIdx, teamId };
 
+        const boxText = (tile.displayText || "").trim();
         document.getElementById("tileQMeta").innerText =
-          `Box #${tileIdx + 1} • Team ${teamId} Turn`;
+          `Box #${tileIdx + 1}${boxText ? ` (${boxText})` : ""} • Team ${teamId} Turn`;
         document.getElementById("tileQPrompt").innerText =
           (tile.question || "").trim() || "Question";
         document.getElementById("tileQAnswer").innerText =
@@ -3953,10 +4284,11 @@
           adjustTeamPoints(teamId, pts);
           playSfxSafe(sfxChosen);
           triggerStormFxOverlay(
-            "🎯",
+            "⭐️",
             `+${pts} POINTS!`,
             `Team ${teamId} gains ${pts} points!`,
             "fx-multiplier",
+            "fireworks",
           );
           toastMsg = `🎯 Team ${teamId} got +${pts} from box #${tileIdx + 1}!`;
           toastVariant = "points";
@@ -3981,6 +4313,7 @@
               "TORNADO!",
               `Team ${teamId} points reset to 0!`,
               "fx-tornado",
+              "tornadoes",
             );
             toastMsg = `🌪️ TORNADO! Back to 0 points ang Team ${teamId}!`;
             toastVariant = "tornado";
@@ -4018,10 +4351,11 @@
           adjustTeamPoints(teamId, delta);
           playSfxSafe(sfxChosen);
           triggerStormFxOverlay(
-            "✨",
+            "❎2️⃣",
             "DOUBLE POINTS (×2)!",
             `Team ${teamId} points: ${currentPts} → ${doubled}`,
             "fx-multiplier",
+            "fireworks",
           );
           toastMsg = `✨ DOUBLE POINTS (×2)! Points ng Team ${teamId}: ${currentPts} → ${doubled}!`;
           toastVariant = "multiplier";
@@ -4031,10 +4365,11 @@
           adjustTeamPoints(teamId, delta);
           playSfxSafe(sfxChosen);
           triggerStormFxOverlay(
-            "🔥",
+            "❎3️⃣",
             "TRIPLE POINTS (×3)!",
             `Team ${teamId} points: ${currentPts} → ${tripled}`,
             "fx-multiplier",
+            "fireworks",
           );
           toastMsg = `🔥 TRIPLE POINTS (×3)! Points ng Team ${teamId}: ${currentPts} → ${tripled}!`;
           toastVariant = "multiplier";
@@ -4186,9 +4521,11 @@
             type: existing.type || "points",
             points: typeof existing.points === "number" ? existing.points : 20,
             hasQuestion: Boolean(existing.hasQuestion),
+            displayText: existing.displayText || "",
             question: existing.question || "",
             answer: existing.answer || "",
             imgSrc: existing.imgSrc || "",
+            imgCaption: existing.imgCaption || "",
             revealed: false,
             burned: false,
           });
@@ -4354,11 +4691,11 @@
             const hasQ = Boolean(
               tile.hasQuestion && (tile.question || "").trim(),
             );
-            const customBoxText = !tile.hasQuestion
-              ? (tile.displayText || "").trim()
-              : "";
+            const boxDisplayText = (tile.displayText || "").trim();
+            const picCaption = (tile.imgCaption || "").trim();
             const hasPic = Boolean((tile.imgSrc || "").trim());
             const isMissingReqPic = withPictureBox && !hasPic;
+            const tileLabel = boxDisplayText || picCaption;
             html += `
         <button
           type="button"
@@ -4371,10 +4708,10 @@
           ${
             withPictureBox && hasPic
               ? `<img src="${escapeAttr(tile.imgSrc)}" alt="" onerror="this.style.display='none'" />`
-              : `<span>${customBoxText ? escapeAttr(customBoxText) : ` #${idx + 1} ${meta.icon}`}</span>`
+              : `<span>${boxDisplayText ? escapeAttr(boxDisplayText) : ` #${idx + 1} ${meta.icon}`}</span>`
           }
-          <span>${withPictureBox ? (hasPic ? "🖼️ Picture Set" : "⚠️ Needs Pic") : meta.label}</span>
-          <span style="font-size:0.64rem;color:${hasQ ? "#86efac" : "#93c5fd"};">${hasQ ? "❓ Questions" : customBoxText ? "📝 Custom Text" : "⚡ Free"}</span>
+          <span>${tileLabel ? escapeAttr(tileLabel) : withPictureBox ? (hasPic ? "🖼️ Picture Set" : "⚠️ Needs Pic") : meta.label}</span>
+          <span style="font-size:0.64rem;color:${hasQ ? "#86efac" : "#93c5fd"};">${hasQ ? "❓ Questions" : boxDisplayText ? "📝 Display Text" : "⚡ Free"}</span>
         </button>`;
           }
         }
@@ -4411,7 +4748,11 @@
           const tilePrevImg = document.getElementById("tbTilePicPreviewImg");
           const tileHintEl = document.getElementById("tbTilePicDropHint");
           const tileUrlInput = document.getElementById("tbTilePicUrlInput");
+          const tileCaptionInput = document.getElementById(
+            "tbTilePicCaptionInput",
+          );
           if (tileUrlInput) tileUrlInput.value = tile.imgSrc || "";
+          if (tileCaptionInput) tileCaptionInput.value = tile.imgCaption || "";
           if (tilePrevImg && tileHintEl) {
             if (tilePicSrc) {
               tilePrevImg.src = tilePicSrc;
@@ -4440,7 +4781,7 @@
 
           const nonQWrap = document.getElementById("tbNonQuestionTextWrap");
           if (nonQWrap) {
-            nonQWrap.style.display = hasQ ? "none" : "block";
+            nonQWrap.style.display = "block";
           }
           const displayTextInput = document.getElementById(
             "tbTileDisplayTextInput",
@@ -4502,7 +4843,7 @@
             : "none";
           const nonQWrap = document.getElementById("tbNonQuestionTextWrap");
           if (nonQWrap) {
-            nonQWrap.style.display = value ? "none" : "block";
+            nonQWrap.style.display = "block";
           }
         }
         if (field === "imgSrc") {
@@ -4719,9 +5060,11 @@
                     ? t.points
                     : parseInt(t.points, 10) || 20,
                 hasQuestion: Boolean(t.hasQuestion),
+                displayText: t.displayText || "",
                 question: t.question || "",
                 answer: t.answer || "",
                 imgSrc: t.imgSrc || "",
+                imgCaption: t.imgCaption || "",
                 revealed: Boolean(t.revealed),
                 burned: Boolean(t.burned),
               });
