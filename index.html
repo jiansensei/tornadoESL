@@ -3410,6 +3410,44 @@
           tileFloatBob 1.9s ease-in-out 0.42s infinite;
         z-index: 10;
       }
+      .tb-file-dropzone {
+        border: 2px dashed #7c3aed;
+        background: #f5f3ff;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+      .tb-file-dropzone.drag-over {
+        background: #ede9fe;
+        border-color: #4f46e5;
+      }
+      .tb-file-dropzone-title {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #4c1d95;
+      }
+      .tb-file-dropzone-sub {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: #5b21b6;
+      }
+      .tb-file-dropzone-btn {
+        padding: 7px 12px;
+        border-radius: 8px;
+        background: #7c3aed;
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
     </style>
 
     <div id="wordEditorModal">
@@ -3448,6 +3486,36 @@
           </div>
         </div>
         <div class="we-body">
+          <div
+            class="tb-file-dropzone"
+            id="tbJsonCsvDropzone"
+            ondragover="handleBoardFileDragOver(event)"
+            ondragleave="handleBoardFileDragLeave(event)"
+            ondrop="handleBoardFileDrop(event)"
+            onclick="document.getElementById('tbJsonCsvFileInput').click()"
+          >
+            <div>
+              <div class="tb-file-dropzone-title">
+                📂 I-drag &amp; drop ang <code>.json</code> o
+                <code>.csv</code> file dito
+              </div>
+              <div class="tb-file-dropzone-sub">
+                Sinusuportahan ang Tornado Board JSON pack at CSV rows (columns:
+                <code
+                  >question, answer, type, points, hasQuestion, displayText,
+                  imgSrc, imgCaption</code
+                >)
+              </div>
+            </div>
+            <span class="tb-file-dropzone-btn">Pumili ng File</span>
+            <input
+              type="file"
+              id="tbJsonCsvFileInput"
+              accept=".json,.csv,application/json,text/csv"
+              style="display: none"
+              onchange="handleBoardFileInputChange(event)"
+            />
+          </div>
           <div class="tb-grid-controls">
             <label
               >Target Sentence
@@ -5205,6 +5273,259 @@
           reader.onerror = (err) => reject(err);
           reader.readAsDataURL(file);
         });
+      }
+      function handleBoardFileDragOver(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.currentTarget) e.currentTarget.classList.add("drag-over");
+      }
+
+      function handleBoardFileDragLeave(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.currentTarget) e.currentTarget.classList.remove("drag-over");
+      }
+
+      function handleBoardFileDrop(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.currentTarget) e.currentTarget.classList.remove("drag-over");
+        const file =
+          e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) loadBoardFileIntoEditor(file);
+      }
+
+      function handleBoardFileInputChange(ev) {
+        const file = ev.target && ev.target.files && ev.target.files[0];
+        if (file) loadBoardFileIntoEditor(file);
+        if (ev.target) ev.target.value = "";
+      }
+
+      function loadBoardFileIntoEditor(file) {
+        const name = (file.name || "").toLowerCase();
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const text = String(e.target.result || "");
+          if (name.endsWith(".csv") || file.type.includes("csv")) {
+            applyCsvToBoardDraft(text);
+          } else {
+            applyJsonTextToBoardDraft(text);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function applyJsonTextToBoardDraft(jsonText) {
+        try {
+          const parsed = JSON.parse(jsonText);
+          const b = parsed.tornadoBoard || parsed;
+          const rows = Math.max(
+            1,
+            Math.min(6, parseInt(b.rows, 10) || boardDraft.rows || 2),
+          );
+          const cols = Math.max(
+            1,
+            Math.min(8, parseInt(b.cols, 10) || boardDraft.cols || 5),
+          );
+          const fallback = buildDefaultTornadoBoard(rows, cols);
+
+          const topPictures = [];
+          for (let c = 0; c < cols; c++) {
+            const p =
+              (Array.isArray(b.topPictures) && b.topPictures[c]) ||
+              fallback.topPictures[c];
+            topPictures.push({
+              id: `top-${c}`,
+              label: p.label || "",
+              imgSrc: p.imgSrc || "",
+            });
+          }
+
+          const sidePictures = [];
+          for (let r = 0; r < rows; r++) {
+            const p =
+              (Array.isArray(b.sidePictures) && b.sidePictures[r]) ||
+              fallback.sidePictures[r];
+            sidePictures.push({
+              id: `side-${r}`,
+              label: p.label || "",
+              imgSrc: p.imgSrc || "",
+            });
+          }
+
+          const rawTiles = Array.isArray(b.tiles) ? b.tiles : [];
+          const tiles = [];
+          for (let i = 0; i < rows * cols; i++) {
+            const t = rawTiles[i] || fallback.tiles[i];
+            tiles.push({
+              index: i,
+              type: t.type || "points",
+              points:
+                typeof t.points === "number"
+                  ? t.points
+                  : parseInt(t.points, 10) || 20,
+              hasQuestion: Boolean(t.hasQuestion),
+              displayText: t.displayText || "",
+              question: t.question || "",
+              answer: t.answer || "",
+              imgSrc: t.imgSrc || "",
+              imgCaption: t.imgCaption || "",
+              revealed: Boolean(t.revealed),
+              burned: Boolean(t.burned),
+            });
+          }
+
+          boardDraft = {
+            targetSentence:
+              b.targetSentence ||
+              boardDraft.targetSentence ||
+              "Target Sentence",
+            rows,
+            cols,
+            withHeader: typeof b.withHeader === "boolean" ? b.withHeader : true,
+            withPictureBox: Boolean(b.withPictureBox),
+            topPictures,
+            sidePictures,
+            tiles,
+          };
+          selectedEditorTarget = { kind: "tile", index: 0 };
+          renderBoardSetupEditor();
+        } catch (err) {
+          alert("Invalid JSON file: " + err.message);
+        }
+      }
+
+      function parseCsvRows(csvText) {
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < csvText.length; i++) {
+          const ch = csvText[i];
+          const next = csvText[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field.trim());
+            field = "";
+          } else if (ch === "\n" || (ch === "\r" && next === "\n")) {
+            row.push(field.trim());
+            if (row.some((c) => c !== "")) rows.push(row);
+            row = [];
+            field = "";
+            if (ch === "\r") i++;
+          } else {
+            field += ch;
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          if (row.some((c) => c !== "")) rows.push(row);
+        }
+        return rows;
+      }
+
+      function applyCsvToBoardDraft(csvText) {
+        try {
+          const parsedRows = parseCsvRows(csvText);
+          if (!parsedRows.length) {
+            alert("Walang laman ang CSV file.");
+            return;
+          }
+
+          const headerCells = parsedRows[0].map((h) => h.toLowerCase());
+          const hasHeaderRow =
+            headerCells.includes("question") ||
+            headerCells.includes("answer") ||
+            headerCells.includes("type");
+
+          const dataRows = hasHeaderRow ? parsedRows.slice(1) : parsedRows;
+          if (!dataRows.length) {
+            alert("Walang question rows na nakita sa CSV.");
+            return;
+          }
+
+          const colIdx = (name, fallbackIdx) => {
+            if (!hasHeaderRow) return fallbackIdx;
+            const idx = headerCells.indexOf(name);
+            return idx >= 0 ? idx : -1;
+          };
+
+          const qIdx = colIdx("question", 0);
+          const aIdx = colIdx("answer", 1);
+          const typeIdx = colIdx("type", 2);
+          const ptsIdx = colIdx("points", 3);
+          const hasQIdx = colIdx("hasquestion", 4);
+          const dispIdx = colIdx("displaytext", 5);
+          const imgIdx = colIdx("imgsrc", 6);
+          const capIdx = colIdx("imgcaption", 7);
+
+          const rows = boardDraft.rows || 2;
+          const cols = boardDraft.cols || 5;
+          const total = rows * cols;
+
+          for (let i = 0; i < total; i++) {
+            const r = dataRows[i];
+            if (!r) break;
+            const tile = boardDraft.tiles[i];
+            if (!tile) continue;
+
+            const question = qIdx >= 0 ? r[qIdx] || "" : "";
+            const answer = aIdx >= 0 ? r[aIdx] || "" : "";
+            const rawType =
+              typeIdx >= 0 ? (r[typeIdx] || "").toLowerCase() : "";
+            const validTypes = [
+              "points",
+              "tornado",
+              "thunderbolt",
+              "double",
+              "triple",
+              "shield",
+            ];
+            const type = validTypes.includes(rawType)
+              ? rawType
+              : tile.type || "points";
+            const points =
+              ptsIdx >= 0 && r[ptsIdx] !== ""
+                ? parseInt(r[ptsIdx], 10) || 20
+                : tile.points;
+
+            let hasQuestion = Boolean(question.trim());
+            if (hasQIdx >= 0 && r[hasQIdx] !== "") {
+              const v = String(r[hasQIdx]).toLowerCase();
+              hasQuestion = v === "true" || v === "1" || v === "yes";
+            }
+
+            tile.question = question;
+            tile.answer = answer;
+            tile.type = type;
+            tile.points = points;
+            tile.hasQuestion = hasQuestion;
+            if (dispIdx >= 0 && r[dispIdx]) tile.displayText = r[dispIdx];
+            if (imgIdx >= 0 && r[imgIdx]) tile.imgSrc = r[imgIdx];
+            if (capIdx >= 0 && r[capIdx]) tile.imgCaption = r[capIdx];
+            tile.revealed = false;
+            tile.burned = false;
+          }
+
+          selectedEditorTarget = { kind: "tile", index: 0 };
+          renderBoardSetupEditor();
+          alert(
+            `Na-load ang ${Math.min(dataRows.length, total)} rows mula sa CSV papunta sa draft!`,
+          );
+        } catch (err) {
+          alert("Error sa pag-parse ng CSV: " + err.message);
+        }
       }
     </script>
   </body>
