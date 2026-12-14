@@ -2040,6 +2040,171 @@
         cursor: pointer;
       }
 
+      /* ============ VOLCANO AWARD & LAVA / MAGMA EXPLOSION ============ */
+      .tornado-tile.revealed.type-volcano {
+        background: repeating-linear-gradient(
+          90deg,
+          #7f1d1d 0px 10px,
+          #dc2626 10px 20px
+        );
+        border-color: #fb923c;
+      }
+
+      .effect-banner-toast.toast-volcano {
+        background: linear-gradient(135deg, #7f1d1d, #ea580c);
+        border-color: #fde047;
+      }
+
+      .storm-fx-overlay.fx-volcano {
+        animation: volcanoEruptionShake 0.85s ease-in-out;
+        background: radial-gradient(
+          circle at 50% 60%,
+          rgba(234, 88, 12, 0.78),
+          rgba(127, 29, 29, 0.85) 55%,
+          rgba(2, 6, 23, 0.92)
+        );
+      }
+
+      .storm-fx-overlay.fx-volcano::after {
+        content: "";
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 110px;
+        background: linear-gradient(
+          to top,
+          #ef4444 0%,
+          #f97316 45%,
+          #facc15 85%,
+          transparent 100%
+        );
+        box-shadow: 0 -20px 60px rgba(249, 115, 22, 0.95);
+        animation: magmaFloorSurge 2.3s ease-out forwards;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .storm-fx-overlay.fx-volcano .storm-fx-icon {
+        animation: volcanoIconErupt 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      @keyframes volcanoEruptionShake {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        10% {
+          transform: translate(-12px, -8px);
+        }
+        20% {
+          transform: translate(12px, 6px);
+        }
+        30% {
+          transform: translate(-10px, 8px);
+        }
+        40% {
+          transform: translate(10px, -6px);
+        }
+        50% {
+          transform: translate(-8px, 4px);
+        }
+        60% {
+          transform: translate(8px, -4px);
+        }
+        70% {
+          transform: translate(-5px, 3px);
+        }
+        80% {
+          transform: translate(5px, -3px);
+        }
+      }
+
+      @keyframes volcanoIconErupt {
+        0% {
+          transform: scale(0.3) translateY(40px);
+          opacity: 0;
+        }
+        50% {
+          transform: scale(1.35) translateY(-16px);
+          opacity: 1;
+        }
+        75% {
+          transform: scale(0.95) translateY(4px);
+        }
+        100% {
+          transform: scale(1.1) translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @keyframes magmaFloorSurge {
+        0% {
+          transform: translateY(100%);
+          opacity: 0;
+        }
+        20% {
+          transform: translateY(0%);
+          opacity: 1;
+        }
+        80% {
+          transform: translateY(0%);
+          opacity: 0.95;
+        }
+        100% {
+          transform: translateY(100%);
+          opacity: 0;
+        }
+      }
+
+      .fx-lava-blob {
+        position: fixed;
+        border-radius: 50%;
+        z-index: 9203;
+        pointer-events: none;
+        background: radial-gradient(
+          circle at 30% 30%,
+          #fef08a,
+          #f97316 55%,
+          #dc2626 95%
+        );
+        box-shadow:
+          0 0 18px #f97316,
+          0 0 32px #ef4444;
+        animation: lavaEruptArc 1.35s cubic-bezier(0.2, 0.85, 0.35, 1) forwards;
+      }
+
+      @keyframes lavaEruptArc {
+        0% {
+          transform: translate(0, 0) scale(1.15);
+          opacity: 1;
+        }
+        45% {
+          transform: translate(calc(var(--dx) * 0.55), var(--peak-y)) scale(1.3);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--dx), var(--end-y)) scale(0.35);
+          opacity: 0;
+        }
+      }
+
+      .tile-q-img-wrap {
+        margin: 10px auto 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      .tile-q-img-wrap img {
+        max-width: 100%;
+        max-height: 210px;
+        object-fit: contain;
+        border-radius: 14px;
+        border: 3px solid #cbd5e1;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      }
+
       .btn-music.is-on {
         background: #10b981;
         color: #fff;
@@ -2064,6 +2229,20 @@
     >
       <div class="tile-q-card">
         <div class="tile-q-meta" id="tileQMeta">Box #1 • Team 1 Turn</div>
+        <div class="tile-q-img-wrap" id="tileQImgWrap" style="display: none">
+          <img
+            id="tileQImg"
+            src=""
+            alt="Question image"
+            title="Click to enlarge image"
+            onclick="
+              openZoomForSrc(
+                this.src,
+                document.getElementById('tileQPrompt').innerText,
+              )
+            "
+          />
+        </div>
         <div class="tile-q-prompt" id="tileQPrompt">Question</div>
 
         <div class="tile-q-answer" id="tileQAnswer">Answer</div>
@@ -3496,18 +3675,14 @@
           >
             <div>
               <div class="tb-file-dropzone-title">
-                📂 I-drag &amp; drop ang <code>.json</code> o
-                <code>.csv</code> file dito
+                📂 Drag and &amp; drop <code>.json</code> or
+                <code>.csv</code> here
               </div>
               <div class="tb-file-dropzone-sub">
-                Sinusuportahan ang Tornado Board JSON pack at CSV rows (columns:
-                <code
-                  >question, answer, type, points, hasQuestion, displayText,
-                  imgSrc, imgCaption</code
-                >)
+                You can drag and drop csv or json file here.
               </div>
             </div>
-            <span class="tb-file-dropzone-btn">Pumili ng File</span>
+            <span class="tb-file-dropzone-btn">Choose a File</span>
             <input
               type="file"
               id="tbJsonCsvFileInput"
@@ -3683,6 +3858,9 @@
                   >
                     <option value="points">⭐️ Points (+X)</option>
                     <option value="tornado">🌪️ Tornado (Reset to 0)</option>
+                    <option value="volcano">
+                      🌋 Volcano (ALL Teams Reset to 0)
+                    </option>
                     <option value="thunderbolt">
                       ⚡ Thunderbolt (minus half points)
                     </option>
@@ -3740,6 +3918,77 @@
                       placeholder="Type a question."
                       oninput="updateSelectedTileField('question', this.value)"
                     ></textarea>
+                  </div>
+                  <div class="tb-field">
+                    <label>Question Picture (Optional - Drag &amp; Drop)</label>
+                    <div
+                      class="tb-pic-dropzone"
+                      id="tbQuestionPicDropzone"
+                      ondragover="handleBoardPicDragOver(event)"
+                      ondragleave="handleBoardPicDragLeave(event)"
+                      ondrop="
+                        handleQuestionPicDrop(event, selectedEditorTarget.index)
+                      "
+                    >
+                      <img
+                        id="tbQuestionPicPreviewImg"
+                        src=""
+                        alt=""
+                        style="display: none"
+                      />
+                      <div
+                        id="tbQuestionPicDropHint"
+                        style="
+                          font-size: 0.78rem;
+                          font-weight: 700;
+                          color: #0369a1;
+                        "
+                      >
+                        I-drag &amp; drop ang picture para sa question dito
+                      </div>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        gap: 6px;
+                        align-items: center;
+                        margin-top: 8px;
+                      "
+                    >
+                      <input
+                        type="file"
+                        id="tbQuestionPicFileInput"
+                        accept="image/*"
+                        onchange="handleQuestionPicUpload(event)"
+                      />
+                      <button
+                        type="button"
+                        id="tbRemoveQuestionPicBtn"
+                        style="
+                          display: none;
+                          padding: 6px 10px;
+                          border: none;
+                          border-radius: 8px;
+                          background: #ef4444;
+                          color: #fff;
+                          font-weight: 700;
+                          cursor: pointer;
+                          white-space: nowrap;
+                        "
+                        onclick="clearSelectedQuestionPic()"
+                      >
+                        🗑️ Remove
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      id="tbQuestionPicUrlInput"
+                      placeholder="Or paste Question Image URL"
+                      style="margin-top: 6px"
+                      oninput="
+                        updateSelectedTileField('questionImgSrc', this.value)
+                      "
+                    />
                   </div>
                   <div class="tb-field">
                     <label for="tbTileAnswerInput">Answer</label>
@@ -3914,6 +4163,7 @@
             hasQuestion,
             displayText: "",
             question: hasQuestion ? qSample.question : "",
+            questionImgSrc: "",
             answer: hasQuestion ? qSample.answer : "",
             imgSrc: "",
             imgCaption: "",
@@ -3944,6 +4194,8 @@
         switch (tile.type) {
           case "tornado":
             return { icon: "🌪️", label: "TORNADO" };
+          case "volcano":
+            return { icon: "🌋", label: "VOLCANO (ALL RESET)" };
           case "thunderbolt":
             return { icon: "⚡", label: "BOLT (MINUS HALF POINTS)" };
           case "double":
@@ -4044,6 +4296,28 @@
         }
       }
 
+      function spawnVolcanoLavaExplosion(count = 46) {
+        for (let i = 0; i < count; i++) {
+          const blob = document.createElement("div");
+          blob.className = "fx-lava-blob";
+          const size = 10 + Math.random() * 20;
+          blob.style.width = size + "px";
+          blob.style.height = size + "px";
+          blob.style.left = 38 + Math.random() * 24 + "vw";
+          blob.style.top = 56 + Math.random() * 14 + "vh";
+          const dx = (Math.random() - 0.5) * 95;
+          const peakY = -(180 + Math.random() * 260);
+          const endY = 160 + Math.random() * 220;
+          blob.style.setProperty("--dx", `${dx}vw`);
+          blob.style.setProperty("--peak-y", `${peakY}px`);
+          blob.style.setProperty("--end-y", `${endY}px`);
+          blob.style.animationDuration = 0.95 + Math.random() * 0.75 + "s";
+          blob.style.animationDelay = Math.random() * 0.35 + "s";
+          document.body.appendChild(blob);
+          setTimeout(() => blob.remove(), 2200);
+        }
+      }
+
       function triggerStormFxOverlay(
         icon,
         title,
@@ -4062,6 +4336,8 @@
           spawnFloatingTornadoes(18);
         } else if (extraEffect === "fireworks") {
           spawnRewardFireworks(4);
+        } else if (extraEffect === "volcano") {
+          spawnVolcanoLavaExplosion(48);
         }
 
         if (stormFxTimerId) clearTimeout(stormFxTimerId);
@@ -4276,7 +4552,8 @@
 
         const actingTeam = String(activeTurnTeamId);
         const hasQText = Boolean(
-          tile.hasQuestion && (tile.question || "").trim(),
+          tile.hasQuestion &&
+          ((tile.question || "").trim() || (tile.questionImgSrc || "").trim()),
         );
 
         if (hasQText) {
@@ -4293,6 +4570,18 @@
         const boxText = (tile.displayText || "").trim();
         document.getElementById("tileQMeta").innerText =
           `Box #${tileIdx + 1}${boxText ? ` (${boxText})` : ""} • Team ${teamId} Turn`;
+        const qImgWrap = document.getElementById("tileQImgWrap");
+        const qImgEl = document.getElementById("tileQImg");
+        const qImgSrc = (tile.questionImgSrc || "").trim();
+        if (qImgWrap && qImgEl) {
+          if (qImgSrc) {
+            qImgEl.src = qImgSrc;
+            qImgWrap.style.display = "flex";
+          } else {
+            qImgEl.src = "";
+            qImgWrap.style.display = "none";
+          }
+        }
         document.getElementById("tileQPrompt").innerText =
           (tile.question || "").trim() || "Question";
         document.getElementById("tileQAnswer").innerText =
@@ -4441,6 +4730,25 @@
           );
           toastMsg = `🔥 TRIPLE POINTS (×3)! Points ng Team ${teamId}: ${currentPts} → ${tripled}!`;
           toastVariant = "multiplier";
+        } else if (tile.type === "volcano") {
+          Object.keys(teamScores).forEach((tId) => {
+            const ptsToDeduct = Number(teamScores[tId]) || 0;
+            if (ptsToDeduct !== 0) {
+              adjustTeamPoints(tId, -ptsToDeduct);
+            } else {
+              refreshTeamBadge(tId);
+            }
+          });
+          playSfxSafe(sfxWarning);
+          triggerStormFxOverlay(
+            "🌋",
+            "VOLCANO ERUPTION!",
+            "MAGMA WIPEOUT! ALL teams reset to 0 points!",
+            "fx-volcano",
+            "volcano",
+          );
+          toastMsg = "🌋 VOLCANO ERUPTION! All team points reset to 0!";
+          toastVariant = "volcano";
         } else if (tile.type === "shield") {
           teamShields[teamId] = shields + 1;
           refreshTeamShieldUI(teamId);
@@ -4591,6 +4899,7 @@
             hasQuestion: Boolean(existing.hasQuestion),
             displayText: existing.displayText || "",
             question: existing.question || "",
+            questionImgSrc: existing.questionImgSrc || "",
             answer: existing.answer || "",
             imgSrc: existing.imgSrc || "",
             imgCaption: existing.imgCaption || "",
@@ -4703,7 +5012,7 @@
           ondragover="handleBoardPicDragOver(event)"
           ondragleave="handleBoardPicDragLeave(event)"
           ondrop="handleBoardPicDrop(event, 'top', ${c})"
-          title="Click para mag-input ng text o i-drag & drop ang larawan"
+          title="Click to input a text or drag and drop a picture."
         >
           ${
             topText
@@ -4757,7 +5066,9 @@
               selectedEditorTarget.kind === "tile" &&
               selectedEditorTarget.index === idx;
             const hasQ = Boolean(
-              tile.hasQuestion && (tile.question || "").trim(),
+              tile.hasQuestion &&
+              ((tile.question || "").trim() ||
+                (tile.questionImgSrc || "").trim()),
             );
             const boxDisplayText = (tile.displayText || "").trim();
             const picCaption = (tile.imgCaption || "").trim();
@@ -4860,6 +5171,27 @@
 
           document.getElementById("tbTileQuestionInput").value =
             tile.question || "";
+          const qPicSrc = (tile.questionImgSrc || "").trim();
+          const qPrevImg = document.getElementById("tbQuestionPicPreviewImg");
+          const qHintEl = document.getElementById("tbQuestionPicDropHint");
+          const qUrlInput = document.getElementById("tbQuestionPicUrlInput");
+          const qRemoveBtn = document.getElementById("tbRemoveQuestionPicBtn");
+          if (qUrlInput) qUrlInput.value = tile.questionImgSrc || "";
+          if (qPrevImg && qHintEl) {
+            if (qPicSrc) {
+              qPrevImg.src = qPicSrc;
+              qPrevImg.style.display = "block";
+              qHintEl.innerText =
+                "Palitan ang picture sa pamamagitan ng drag & drop o file";
+              if (qRemoveBtn) qRemoveBtn.style.display = "inline-block";
+            } else {
+              qPrevImg.src = "";
+              qPrevImg.style.display = "none";
+              qHintEl.innerText =
+                "I-drag & drop ang picture para sa question dito";
+              if (qRemoveBtn) qRemoveBtn.style.display = "none";
+            }
+          }
           document.getElementById("tbTileAnswerInput").value =
             tile.answer || "";
         } else {
@@ -4928,6 +5260,71 @@
             }
           }
         }
+        if (field === "questionImgSrc") {
+          const prevImg = document.getElementById("tbQuestionPicPreviewImg");
+          const hintEl = document.getElementById("tbQuestionPicDropHint");
+          const removeBtn = document.getElementById("tbRemoveQuestionPicBtn");
+          if (prevImg && hintEl) {
+            if (value && String(value).trim()) {
+              prevImg.src = String(value).trim();
+              prevImg.style.display = "block";
+              hintEl.innerText =
+                "Palitan ang picture sa pamamagitan ng drag & drop o file";
+              if (removeBtn) removeBtn.style.display = "inline-block";
+            } else {
+              prevImg.src = "";
+              prevImg.style.display = "none";
+              hintEl.innerText =
+                "I-drag & drop ang picture para sa question dito";
+              if (removeBtn) removeBtn.style.display = "none";
+            }
+          }
+        }
+      }
+
+      async function handleQuestionPicDrop(e, index) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.currentTarget.classList.remove("drag-over");
+        selectedEditorTarget = { kind: "tile", index };
+
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          const file = files[0];
+          if (file.type.startsWith("image/")) {
+            const compressedSrc = await compressImageFileToDataUrl(file);
+            if (boardDraft.tiles[index]) {
+              boardDraft.tiles[index].questionImgSrc = compressedSrc;
+            }
+            renderSelectionInspector();
+            return;
+          }
+        }
+
+        const droppedUrl =
+          e.dataTransfer &&
+          (e.dataTransfer.getData("text/uri-list") ||
+            e.dataTransfer.getData("text/plain"));
+        if (droppedUrl && droppedUrl.trim()) {
+          if (boardDraft.tiles[index]) {
+            boardDraft.tiles[index].questionImgSrc = droppedUrl.trim();
+          }
+          renderSelectionInspector();
+        }
+      }
+
+      async function handleQuestionPicUpload(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const compressedSrc = await compressImageFileToDataUrl(file);
+        updateSelectedTileField("questionImgSrc", compressedSrc);
+        ev.target.value = "";
+      }
+
+      function clearSelectedQuestionPic() {
+        updateSelectedTileField("questionImgSrc", "");
+        const fileInput = document.getElementById("tbQuestionPicFileInput");
+        if (fileInput) fileInput.value = "";
       }
 
       function updateSelectedPictureField(field, value) {
@@ -5056,6 +5453,7 @@
           t.index = idx;
           if (!t.hasQuestion) {
             t.question = "";
+            t.questionImgSrc = "";
             t.answer = "";
           }
         });
@@ -5130,6 +5528,7 @@
                 hasQuestion: Boolean(t.hasQuestion),
                 displayText: t.displayText || "",
                 question: t.question || "",
+                questionImgSrc: t.questionImgSrc || "",
                 answer: t.answer || "",
                 imgSrc: t.imgSrc || "",
                 imgCaption: t.imgCaption || "",
@@ -5487,6 +5886,7 @@
             const validTypes = [
               "points",
               "tornado",
+              "volcano",
               "thunderbolt",
               "double",
               "triple",
