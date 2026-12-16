@@ -3778,6 +3778,19 @@
               />
               With Header/Side Pair
             </label>
+            <label
+              class="tb-check-row"
+              id="tbWithHeaderSideFreeLabel"
+              style="display: none"
+              ><input
+                type="checkbox"
+                id="tbWithHeaderSideFreeCheck"
+                onchange="
+                  updateBoardOptionFlag('withHeaderSideFree', this.checked)
+                "
+              />
+              With Header/Side (FREE)
+            </label>
             <button
               type="button"
               style="
@@ -4217,6 +4230,7 @@
           withHeader: true,
           withPictureBox: false,
           withHeaderSidePair: false,
+          withHeaderSideFree: false,
           topPictures: createEmptyPictures(safeCols, "top"),
           sidePictures: createEmptyPictures(safeRows, "side"),
           tiles,
@@ -4276,6 +4290,9 @@
         }
         if (typeof tornadoBoard.withHeaderSidePair !== "boolean") {
           tornadoBoard.withHeaderSidePair = false;
+        }
+        if (typeof tornadoBoard.withHeaderSideFree !== "boolean") {
+          tornadoBoard.withHeaderSideFree = false;
         }
       }
 
@@ -4419,9 +4436,10 @@
         const rows = Math.max(1, parseInt(tornadoBoard.rows, 10) || 2);
         const cols = Math.max(1, parseInt(tornadoBoard.cols, 10) || 5);
         const isPairMode = Boolean(tornadoBoard.withHeaderSidePair);
-        const withHeader = isPairMode
-          ? true
-          : tornadoBoard.withHeader !== false;
+        const isFreeMode =
+          !isPairMode && Boolean(tornadoBoard.withHeaderSideFree);
+        const withHeader =
+          isPairMode || isFreeMode ? true : tornadoBoard.withHeader !== false;
         const withPictureBox = Boolean(tornadoBoard.withPictureBox);
 
         const selRow =
@@ -4432,14 +4450,20 @@
           highlightedBoardLine && typeof highlightedBoardLine.col === "number"
             ? highlightedBoardLine.col
             : null;
+        const firstAxis =
+          highlightedBoardLine && highlightedBoardLine.firstAxis
+            ? highlightedBoardLine.firstAxis
+            : null;
 
         const hasTopSelected = withHeader && selCol !== null;
         const hasSideSelected = selRow !== null;
         const hasIntersection = isPairMode
           ? hasTopSelected && hasSideSelected && selRow === selCol
-          : withHeader
+          : isFreeMode
             ? hasTopSelected && hasSideSelected
-            : hasSideSelected;
+            : withHeader
+              ? hasTopSelected && hasSideSelected
+              : hasSideSelected;
         const hasLineFilter = hasTopSelected || hasSideSelected;
 
         const totalCols = cols + 1;
@@ -4523,9 +4547,22 @@
             };
 
             const isDisappeared = Boolean(tile.revealed || tile.burned);
-            const isTargetTile = withHeader
-              ? hasIntersection && r === selRow && c === selCol
-              : hasSideSelected && r === selRow;
+            let isTargetTile = false;
+            if (isPairMode || isFreeMode) {
+              if (hasIntersection) {
+                if (firstAxis === "col") {
+                  // Top pic pinindot muna -> Side pic pinindot pangalawa -> buong row ng side pic iilaw
+                  isTargetTile = r === selRow;
+                } else if (firstAxis === "row") {
+                  // Side pic pinindot muna -> Top pic pinindot pangalawa -> buong column ng top pic iilaw
+                  isTargetTile = c === selCol;
+                }
+              }
+            } else if (withHeader) {
+              isTargetTile = hasIntersection && r === selRow && c === selCol;
+            } else {
+              isTargetTile = hasSideSelected && r === selRow;
+            }
             const isLockedByTurn = !hasActiveTeam && !isDisappeared;
             const isDisabled = !hasActiveTeam || isDisappeared || !isTargetTile;
 
@@ -4589,6 +4626,8 @@
           highlightedBoardLine = { row: null, col: null, firstAxis: null };
         }
         const isPairMode = Boolean(tornadoBoard.withHeaderSidePair);
+        const isFreeMode =
+          !isPairMode && Boolean(tornadoBoard.withHeaderSideFree);
 
         if (isPairMode) {
           const { row, col, firstAxis } = highlightedBoardLine;
@@ -4633,6 +4672,36 @@
               if (index === row) {
                 highlightedBoardLine.col = col === index ? null : index;
               }
+            }
+          }
+          renderTornadoBoard();
+          return;
+        }
+
+        if (isFreeMode) {
+          const { row, col, firstAxis } = highlightedBoardLine;
+          if (row === null && col === null) {
+            highlightedBoardLine =
+              axis === "col"
+                ? { row: null, col: index, firstAxis: "col" }
+                : { row: index, col: null, firstAxis: "row" };
+          } else if (firstAxis === "col") {
+            if (axis === "col") {
+              highlightedBoardLine =
+                col === index
+                  ? { row: null, col: null, firstAxis: null }
+                  : { row: null, col: index, firstAxis: "col" };
+            } else if (axis === "row") {
+              highlightedBoardLine.row = row === index ? null : index;
+            }
+          } else if (firstAxis === "row") {
+            if (axis === "row") {
+              highlightedBoardLine =
+                row === index
+                  ? { row: null, col: null, firstAxis: null }
+                  : { row: index, col: null, firstAxis: "row" };
+            } else if (axis === "col") {
+              highlightedBoardLine.col = col === index ? null : index;
             }
           }
           renderTornadoBoard();
@@ -4941,6 +5010,9 @@
         if (typeof boardDraft.withHeaderSidePair !== "boolean") {
           boardDraft.withHeaderSidePair = false;
         }
+        if (typeof boardDraft.withHeaderSideFree !== "boolean") {
+          boardDraft.withHeaderSideFree = false;
+        }
         selectedEditorTarget = { kind: "tile", index: 0 };
         renderBoardSetupEditor();
         document.getElementById("wordEditorModal").classList.add("open");
@@ -4954,9 +5026,15 @@
         boardDraft[flagName] = Boolean(checked);
         if (flagName === "withHeader" && !checked) {
           boardDraft.withHeaderSidePair = false;
+          boardDraft.withHeaderSideFree = false;
         }
         if (flagName === "withHeaderSidePair" && checked) {
           boardDraft.withHeader = true;
+          boardDraft.withHeaderSideFree = false;
+        }
+        if (flagName === "withHeaderSideFree" && checked) {
+          boardDraft.withHeader = true;
+          boardDraft.withHeaderSidePair = false;
         }
         renderBoardSetupEditor();
       }
@@ -5039,6 +5117,7 @@
               : true,
           withPictureBox: Boolean(boardDraft.withPictureBox),
           withHeaderSidePair: Boolean(boardDraft.withHeaderSidePair),
+          withHeaderSideFree: Boolean(boardDraft.withHeaderSideFree),
           topPictures: nextTop,
           sidePictures: nextSide,
           tiles: nextTiles,
@@ -5077,11 +5156,16 @@
             : true;
         const prevWithPictureBox = Boolean(boardDraft.withPictureBox);
         const prevWithHeaderSidePair = Boolean(boardDraft.withHeaderSidePair);
+        const prevWithHeaderSideFree = Boolean(boardDraft.withHeaderSideFree);
         boardDraft = buildDefaultTornadoBoard(rows, cols);
         boardDraft.targetSentence = prevSentence;
-        boardDraft.withHeader = prevWithHeaderSidePair ? true : prevWithHeader;
+        boardDraft.withHeader =
+          prevWithHeaderSidePair || prevWithHeaderSideFree
+            ? true
+            : prevWithHeader;
         boardDraft.withPictureBox = prevWithPictureBox;
         boardDraft.withHeaderSidePair = prevWithHeaderSidePair;
+        boardDraft.withHeaderSideFree = prevWithHeaderSideFree;
         renderBoardSetupEditor();
       }
 
@@ -5104,9 +5188,12 @@
         const rows = boardDraft.rows || 2;
         const cols = boardDraft.cols || 5;
         const withHeaderSidePair = Boolean(boardDraft.withHeaderSidePair);
-        const withHeader = withHeaderSidePair
-          ? true
-          : boardDraft.withHeader !== false;
+        const withHeaderSideFree =
+          !withHeaderSidePair && Boolean(boardDraft.withHeaderSideFree);
+        const withHeader =
+          withHeaderSidePair || withHeaderSideFree
+            ? true
+            : boardDraft.withHeader !== false;
         const withPictureBox = Boolean(boardDraft.withPictureBox);
 
         document.getElementById("tbTargetSentenceInput").value =
@@ -5126,6 +5213,16 @@
           "tbWithHeaderSidePairCheck",
         );
         if (pairCheckEl) pairCheckEl.checked = withHeader && withHeaderSidePair;
+        const freeLabelEl = document.getElementById(
+          "tbWithHeaderSideFreeLabel",
+        );
+        if (freeLabelEl) {
+          freeLabelEl.style.display = withHeader ? "flex" : "none";
+        }
+        const freeCheckEl = document.getElementById(
+          "tbWithHeaderSideFreeCheck",
+        );
+        if (freeCheckEl) freeCheckEl.checked = withHeader && withHeaderSideFree;
         gridEl.style.gridTemplateColumns = `repeat(${cols + 1}, minmax(82px, 1fr))`;
 
         let html = "";
@@ -5582,6 +5679,13 @@
             document.getElementById("tbWithHeaderSidePairCheck") &&
             document.getElementById("tbWithHeaderSidePairCheck").checked,
           );
+        const freeChecked =
+          headerChecked &&
+          !pairChecked &&
+          Boolean(
+            document.getElementById("tbWithHeaderSideFreeCheck") &&
+            document.getElementById("tbWithHeaderSideFreeCheck").checked,
+          );
         const currentRows = parseInt(boardDraft.rows, 10) || 2;
         const currentCols = parseInt(boardDraft.cols, 10) || 5;
 
@@ -5600,9 +5704,11 @@
           document.getElementById("tbTargetSentenceInput").value ||
           "Target Sentence";
         boardDraft.withHeaderSidePair = pairChecked;
-        boardDraft.withHeader = pairChecked
-          ? true
-          : Boolean(document.getElementById("tbWithHeaderCheck").checked);
+        boardDraft.withHeaderSideFree = freeChecked;
+        boardDraft.withHeader =
+          pairChecked || freeChecked
+            ? true
+            : Boolean(document.getElementById("tbWithHeaderCheck").checked);
         boardDraft.withPictureBox = Boolean(
           document.getElementById("tbWithPictureBoxCheck").checked,
         );
@@ -5704,6 +5810,7 @@
                 typeof b.withHeader === "boolean" ? b.withHeader : true,
               withPictureBox: Boolean(b.withPictureBox),
               withHeaderSidePair: Boolean(b.withHeaderSidePair),
+              withHeaderSideFree: Boolean(b.withHeaderSideFree),
               topPictures,
               sidePictures,
               tiles,
@@ -5945,6 +6052,7 @@
             withHeader: typeof b.withHeader === "boolean" ? b.withHeader : true,
             withPictureBox: Boolean(b.withPictureBox),
             withHeaderSidePair: Boolean(b.withHeaderSidePair),
+            withHeaderSideFree: Boolean(b.withHeaderSideFree),
             topPictures,
             sidePictures,
             tiles,
